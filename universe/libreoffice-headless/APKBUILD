@@ -3,13 +3,12 @@ pkgname=libreoffice-headless
 # supported for 6 months and fresh works perfectly okay for that, while being
 # more up to date and needing fewer dependency workarounds.
 pkgver=25.8.7.3
-pkgrel=6
+pkgrel=7
 pkgdesc="LibreOffice (headless build) - Meta package for the full office suite"
 url="https://www.libreoffice.org/"
 # armhf disabled due to requiring armv6k as minimum arm architecture
-# riscv64, loongarch64: "machine `XXX-alpine' not recognized"
 # s390x: skia doesn't work/isn't supported upstream on big-endian
-arch="all !armhf !riscv64 !loongarch64 !s390x"
+arch="all !armhf !s390x"
 license="MPL-2.0"
 makedepends="
 	abseil-cpp-dev
@@ -104,6 +103,7 @@ depends="
 	$pkgname-writer
 	"
 _addsrcurl="https://dev-www.libreoffice.org/src"
+_unpacked_dir="workdir/UnpackedTarball"
 case $pkgver in
 *.*.*.*) _v=${pkgver%.*};;
 *.*.*) _v=$pkgver;;
@@ -276,6 +276,13 @@ build() {
 		--disable-gui \
 		--with-theme=no \
 		--disable-libcmis
+
+	# riscv64, loongarch64: fix "machine `XXX-alpine' not recognized"
+	# update config.sub for libeot
+	make UnpackedTarball
+	find "$_unpacked_dir/libeot" -name config.sub \
+		-exec chmod +w {} \;
+	update_config_sub
 
 	make build
 	# build libreofficekit
