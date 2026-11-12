@@ -144,7 +144,9 @@ build() {
 	fi
 
 	msg 'Building libnode.so'
-	_build --shared
+	# Without node code cache to avoid illegal instruction
+	# was implicit before https://github.com/nodejs/node/commit/87e0675f51
+	_build --shared --without-node-code-cache
 	cp out/Release/lib/libnode.so* out/Release/
 
 	sed "s/@VERSION@/$pkgver/" "$srcdir"/nodejs.pc.in > out/Release/nodejs.pc
@@ -169,6 +171,9 @@ _build() {
 	# NOTE: LIEF is only needed for the built-in --build-sea command. It
 	# adds ~5 MB of bundled code, including Mbed TLS and other dependencies.
 	# SEA remains usable via the external postject tool.
+	#
+	# NOTE: node code cache costs +4.3 MiB in the node binary size; this can
+	# be disabled with --without-node-code-cache.
 	#
 	# TODO: Create aport for amaro and use --shared-builtin-amaro (amaro
 	#   contains pre-built wasm binary).
@@ -195,7 +200,6 @@ _build() {
 		--with-icu-default-data-dir="$(icu-config --icudatadir)" \
 		--with-intl=system-icu \
 		--without-npm \
-		--without-node-code-cache \
 		--without-lief \
 		"$@"
 
