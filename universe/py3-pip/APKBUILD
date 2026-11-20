@@ -1,6 +1,6 @@
 pkgname=py3-pip
 pkgver=25.1.1
-pkgrel=3
+pkgrel=4
 pkgdesc="Tool for installing and managing Python packages"
 url="https://pip.pypa.io"
 arch="noarch"
@@ -37,6 +37,7 @@ subpackages="
 	$pkgname-bash-completion
 	"
 source="https://github.com/pypa/pip/archive/$pkgver/pip-$pkgver.tar.gz
+	certifi-cacert-2026.10.23.patch
 
 	0100-CVE-2025-66418.patch
 	0101-CVE-2026-21441.patch
@@ -51,6 +52,8 @@ provides="py-pip=$pkgver-r$pkgrel" # Backwards compatibility
 replaces="py-pip" # Backwards compatibility
 
 # secfixes:
+#   25.1.1-r4:
+#     - CVE-2026-133949
 #   25.1.1-r3:
 #     - CVE-2026-13346
 #   25.1.1-r2:
@@ -64,7 +67,8 @@ replaces="py-pip" # Backwards compatibility
 prepare() {
 	default_prepare
 
-	# Remove certifi usage
+	# Remove certifi usage (but does it really?)
+	# TODO: unvendor certifi, or at least its cacert.pem
 	sed -i 's|from pip._vendor.certifi import where|where = lambda: "/etc/ssl/certs/ca-certificates.crt"|' src/pip/_internal/commands/debug.py
 
 	# Do not use furo as HTML theme in docs
@@ -124,6 +128,7 @@ package() {
 
 sha512sums="
 ce61c9861265139b3c5ea9be9dc246097cd75c21687cf8301f80a377d02420c4524f0d6307d2ca0232ff8715b1105343bcfdb9cac6b69503780ab2c4645558dc  pip-25.1.1.tar.gz
+374af656352776dc348aae7551126cd76d6bd0ea9bd6cacb8b511be2795f5980f6926d16c646d01ce4f76f1d37c07e6a88c06ce15a826d9a412136c18a5e804e  certifi-cacert-2026.10.23.patch
 f227b31a1b571ced33a044e7e80cfd55829f4ce300d9624f109183e99a9d8cfab4bdce8f2844ff1fe4aa3ef9e929d176b68140f40638059f177b928603cf2c01  0100-CVE-2025-66418.patch
 3799c81032fb727ab4c41432a8b588c8808354b788d19e91e6d7efec32eef3137af12ca25d97c043ab0091d8e9eb021c6740785170eabdbdb7add1b68cc0189c  0101-CVE-2026-21441.patch
 ff44ac3ff2bdb0da9397ba31af662f0387cd7e6dad619bded90abe98cc3a5d8963c1a84209f1a4102f67922acdcb6a455f4154fbb370ab4918e0e30e6aa154b0  0102-CVE-2026-44431.patch
