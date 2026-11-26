@@ -2,7 +2,7 @@
 
 pkgname=libxml2
 pkgver=2.13.9
-pkgrel=5
+pkgrel=6
 pkgdesc="GNOME XML parsing library"
 url="https://gitlab.gnome.org/GNOME/libxml2"
 arch="all"
@@ -21,6 +21,10 @@ fi
 source="https://download.gnome.org/sources/libxml2/${pkgver%.*}/libxml2-$pkgver.tar.xz
 	CVE-2026-6732.patch
 	CVE-2026-6732-test.patch
+	CVE-2026-11979.patch
+	c14n-double-free-in-xmlC14NFixupBaseAttr.patch
+	c14n-type-confusion-in-xmlC14NProcessAttrsAxis.patch
+	xmlCopyEntity-copy-children.patch
 
 	0100-CVE-2026-0990.patch
 	0101-CVE-2026-0992.patch
@@ -41,6 +45,8 @@ source="https://download.gnome.org/sources/libxml2/${pkgver%.*}/libxml2-$pkgver.
 	"
 
 # secfixes:
+#   2.13.9-r6:
+#     - CVE-2026-11979
 #   2.13.9-r5:
 #     - CVE-2026-76781
 #     - CVE-2026-74860
@@ -165,6 +171,10 @@ sha512sums="
 62d4813860124c969f204aaf33b497105dbc32a6c5655f5a86168743660e10987d687d7e5e7ee49fdfdeb8f6ad9fa4503f81fcce2e4d459094895f02436d1b13  libxml2-2.13.9.tar.xz
 a54eca0b69fb49c9894684069b0e68dd80f002977c59249bee6d1a168391179e9815dfbe49a9cce3de28ca4a1bdfcac8a691daa240dd70a0206d24d32f6e84cb  CVE-2026-6732.patch
 9117a6a060d9c760ae4aa88c33131b02b4677a6703fe02ea36a474035c901d5da778a4d98402a87187410e9bcfe9819d382f9df4e6fe42ff3cf33acc88ba28a9  CVE-2026-6732-test.patch
+b4ee9e9be1058f8724403210eae6309599a7186ae22814c5eb2260597e62f2c31e4238801f61b1e44e1932400433ddef2432a50673bd280be626e0fa941e677a  CVE-2026-11979.patch
+e0464499128f3a96f86a916401e6bcaf6acb5835d96334234265b079835e422d1060f54c4217b22d5abe5f7676c1e46f572d2e91a2df9f184871846afe872270  c14n-double-free-in-xmlC14NFixupBaseAttr.patch
+b0ec246d62fdddcc7210013226e4de9610358c0ab6e57a0951b61839ba66e5dd0f4cab4bed39a0a9e49ce18fe7b659670b88eac88061e1b4f2cc36dab4e20de2  c14n-type-confusion-in-xmlC14NProcessAttrsAxis.patch
+e75ceff260d8a3748559f872f70e252a28b0c2a38dd63a952202cfddb2c54c3f91e1d45d348cf72a993c06260f13938728e6dd346319c2eb04fd934ce3b0dea8  xmlCopyEntity-copy-children.patch
 2675062671bf66c002355a957bf3d4fccbf06179477713d4061a45ed6d418f5f0ee4d4eca99999639c506a62eb6905003cdfdedb9addb46c64732112816f649c  0100-CVE-2026-0990.patch
 01fa77bb6b084d2ccd8353f3c969880aee36aac874f198f3650c0226ccc7bb40df41d915c5cc8dd6c03374dd88d5d3e8765ea570a45b5a5e77019cd2a65c8819  0101-CVE-2026-0992.patch
 2f7b4ddcabb211c207370b5e8588988909b097ffd5a2f492a540dad7979dcc95fb3f8618c27bcd56ad148eecc0058986583733b5131cd4ca94da1998543b6829  0102-CVE-2026-1757.patch
