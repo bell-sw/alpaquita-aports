@@ -1,6 +1,6 @@
 pkgname=tpm2-tss
 pkgver=4.1.2
-pkgrel=0
+pkgrel=1
 pkgdesc="TPM 2.0 TSS"
 url="https://github.com/tpm2-software/tpm2-tss/"
 pkgusers="tss"
@@ -39,8 +39,6 @@ install="tpm2-tss-fapi.pre-install tpm2-tss-fapi.pre-upgrade tpm2-tss-fapi.post-
 source="
 	https://github.com/tpm2-software/tpm2-tss/releases/download/$pkgver/tpm2-tss-$pkgver.tar.gz
 	"
-# fhs: /var/run/tpm2-tss/eventlog created in package()
-options="!fhs"
 
 # secfixes:
 #   4.1.1-r0:
@@ -60,6 +58,7 @@ build() {
 		--prefix=/usr \
 		--sysconfdir=/etc \
 		--localstatedir=/var \
+		--runstatedir=/run \
 		--with-tctidefaultmodule=device \
 		--with-tctidefaultconfig=/dev/tpmrm0 \
 		--with-crypto=ossl \
@@ -79,7 +78,7 @@ package() {
 	rm -rf "$pkgdir"/etc/tmpfiles.d
 	rm -rf "$pkgdir"/etc/sysusers.d
 
-	mkdir -p "$pkgdir"/var/run/tpm2-tss/eventlog/
+	mkdir -p "$pkgdir"/run/tpm2-tss/eventlog/
 }
 
 mu() {
