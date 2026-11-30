@@ -1,6 +1,6 @@
 pkgname=collectd
 pkgver=5.12.0
-pkgrel=26
+pkgrel=27
 pkgdesc="The system statistics collection daemon"
 url="https://collectd.org/"
 arch="all !loongarch64 !riscv64" # loongarch64, riscv64: blocked by varnish
@@ -241,6 +241,7 @@ package() {
 	local header path
 
 	make DESTDIR="$pkgdir" install
+	rmdir "$pkgdir"/var/run
 
 	find "$pkgdir" \( -name perllocal.pod -o -name .packlist \) -delete
 
