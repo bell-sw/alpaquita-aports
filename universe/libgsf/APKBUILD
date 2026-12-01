@@ -39,7 +39,11 @@ build() {
 }
 
 check() {
-	make check XFAIL_TESTS="test-regress-iconv test-regress-meta"
+	if [ "$CLIBC" = 'musl' ]; then
+		make check XFAIL_TESTS="test-regress-iconv test-regress-meta"
+	else
+		make check
+	fi
 }
 
 package() {
