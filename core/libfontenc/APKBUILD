@@ -2,16 +2,24 @@
 # encodings.
 
 pkgname=libfontenc
-pkgver=1.1.6
+pkgver=1.1.10
 pkgrel=0
 pkgdesc="X11 font encoding library"
-url="http://xorg.freedesktop.org/"
+url="https://xorg.freedesktop.org/"
 arch="all"
 license="MIT"
-options="!check"  # No test suite.
-makedepends="util-macros xorgproto zlib-dev"
+options="!check"  # test suite requires meson build
+makedepends="
+	util-macros
+	xorgproto
+	zlib-dev
+	"
 subpackages="$pkgname-dev"
 source="https://www.x.org/releases/individual/lib/libfontenc-$pkgver.tar.xz"
+
+# secfixes:
+#   1.1.10-r0:
+#     - CVE-2026-109908
 
 build() {
 	./configure \
@@ -30,5 +38,5 @@ package() {
 }
 
 sha512sums="
-524247caf035e5d69280575c79ec5a3259c4cd0a4afa375b01985fedf800b42ecd75102e38f85cdce5591d020d361ffa9390adcb7906e939df289e5131088683  libfontenc-1.1.6.tar.xz
+5908e6a68cdf2af2078454086f408ccff82d08ca7b9a49213d7a1fd6fbd5682742bd000b354e961d1be0654ab73fd59707bdcb4f1b9e19743e2e8fd1b9806e71  libfontenc-1.1.10.tar.xz
 "
