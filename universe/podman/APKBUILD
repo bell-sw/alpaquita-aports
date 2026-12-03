@@ -141,6 +141,9 @@ build() {
 }
 
 check() {
+	# shorten paths to avoid Unix socket maxpath-related errors
+	export GOTMPDIR=/tmp
+
 	make -j1 .install.ginkgo test/goecho/goecho test/version/version
 
 	local skip_packages="test/e2e,pkg/bindings/test,hack/podman-registry-go"
