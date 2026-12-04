@@ -2,7 +2,7 @@
 # at establishing secure communications back-end.
 
 pkgname=gnutls
-pkgver=3.8.13
+pkgver=3.8.14
 pkgrel=0
 pkgdesc="The GNU TLS library"
 url="https://www.gnutls.org/"
@@ -10,7 +10,6 @@ arch="all"
 license="LGPL-2.1-or-later"
 checkdepends="diffutils datefudge iproute2-ss"  # 'ss' is for ocsp-tls tests
 makedepends="
-	automake
 	libkcapi-dev
 	libtasn1-dev
 	libunistring-dev
@@ -27,11 +26,14 @@ case $pkgver in
 esac
 source="https://www.gnupg.org/ftp/gcrypt/gnutls/v$_v/gnutls-$pkgver.tar.xz
 	tests-certtool.patch
-	test-minidtls-fragments-link-error.patch
 	"
 
 # Upstream Tracker: https://gnutls.org/security-new.html
 # secfixes:
+#   3.8.14-r0:
+#     - CVE-2026-127039 GNUTLS-SA-2026-11-18-1
+#     - CVE-2026-127040 GNUTLS-SA-2026-11-18-2
+#     - CVE-2026-127231 GNUTLS-SA-2026-11-18-3
 #   3.8.13-r0:
 #     - CVE-2025-14831
 #     - CVE-2026-1584
@@ -125,7 +127,6 @@ xx() {
 }
 
 sha512sums="
-71bf189a836fd18d58b9e995d4bfcecdb0aae6129dfd44247b98422b2f127dd868f9905d28fad2ca05afd919a0e6b3c8eebb6b95804067d3a8dab31ebdc72453  gnutls-3.8.13.tar.xz
+d28911cb6176ada9d90e5611f065d8a56744cc63771ca73a0544f4cf07eb4e33c6c07debd3ef471ffe8fa0fbf327ff8393a998c95c64ddae788514adc5d8f266  gnutls-3.8.14.tar.xz
 fadfe4f451d6ae2f657117c9b647d2343db5cdab51dcf602c92428edbc178138e47b5b72d008eda93674ca476563d678a602eb9351f484504998f14105a67242  tests-certtool.patch
-08311796f4cbb19a6c484e70759753edb1b380ba4f394799222ad23757eac871cc29fe675338ade10ed7da3a2720e6216e820cc3fd6e496a8cd9df8f0c2670eb  test-minidtls-fragments-link-error.patch
 "
