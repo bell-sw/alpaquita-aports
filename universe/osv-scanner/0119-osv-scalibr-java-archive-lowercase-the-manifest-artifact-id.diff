@@ -1,0 +1,147 @@
+From a8ee2250c51de25b5375b812861fe39714c3d704 Mon Sep 17 00:00:00 2001
+From: BellSoft <info@bell-sw.com>
+Date: Fri, 4 Dec 2026 09:59:01 +0000
+Subject: [PATCH] java/archive: lowercase the manifest artifact id to the Maven
+ coordinates
+
+getGroupID already lowercases the group the manifest yields, but the
+artifact id kept its casing. junit.jar carries no pom.properties, so the
+coordinates come from MANIFEST.MF's Implementation-Title "JUnit"; the
+package became "junit:JUnit", while OSV keys CVE-2020-15250 on
+"junit:junit" and the query matched nothing.
+
+Lowercase the artifact id in getArtifactID(), i.e. after every resolution
+path (bundle plugin, known-id, generic keys), so the normalization is not
+limited to getFirstValidArtifactID. Lowercasing before the
+groupid.FromArtifactID() lookup in parseManifest also makes that mapping
+match mixed-case inputs.
+
+---
+ .../language/java/archive/archive_test.go     | 44 +++++++++++++++++++
+ .../language/java/archive/manifest.go         | 17 ++++---
+ .../manifest-bundle-uppercase/MANIFEST.MF     |  6 +++
+ .../manifest-uppercase-artifact/MANIFEST.MF   |  7 +++
+ 4 files changed, 67 insertions(+), 7 deletions(-)
+ create mode 100644 extractor/filesystem/language/java/archive/testdata/manifest-bundle-uppercase/MANIFEST.MF
+ create mode 100644 extractor/filesystem/language/java/archive/testdata/manifest-uppercase-artifact/MANIFEST.MF
+
+diff --git a/extractor/filesystem/language/java/archive/archive_test.go b/extractor/filesystem/language/java/archive/archive_test.go
+index 55b5a336..fee7ef30 100644
+--- a/extractor/filesystem/language/java/archive/archive_test.go
++++ b/extractor/filesystem/language/java/archive/archive_test.go
+@@ -528,6 +528,50 @@ func TestExtract(t *testing.T) {
+ 				},
+ 			}},
+ 		},
++		{
++			name:        "Test MANIFEST.MF artifact id is lowercased to the Maven coordinates",
++			path:        filepath.FromSlash("testdata/manifest-uppercase-artifact"),
++			contentPath: filepath.FromSlash("testdata/manifest-uppercase-artifact/MANIFEST.MF"),
++			want: []*extractor.Package{{
++				Name:     "junit:junit",
++				Version:  "4.12",
++				PURLType: purl.TypeMaven,
++				Metadata: &archivemeta.Metadata{
++					ArtifactID: "junit",
++					GroupID:    "junit",
++				},
++				Location: extractor.PackageLocation{
++					Descriptor: &location.Location{File: &location.File{
++						Path: filepath.FromSlash("testdata/manifest-uppercase-artifact"),
++					}},
++					Related: []location.Location{
++						location.FromPath(filepath.FromSlash("testdata/manifest-uppercase-artifact/MANIFEST.MF")),
++					},
++				},
++			}},
++		},
++		{
++			name:        "Test MANIFEST.MF bundle-plugin artifact id is lowercased too",
++			path:        filepath.FromSlash("testdata/manifest-bundle-uppercase"),
++			contentPath: filepath.FromSlash("testdata/manifest-bundle-uppercase/MANIFEST.MF"),
++			want: []*extractor.Package{{
++				Name:     "com.example.mybundle:mybundle",
++				Version:  "2.0.0",
++				PURLType: purl.TypeMaven,
++				Metadata: &archivemeta.Metadata{
++					ArtifactID: "mybundle",
++					GroupID:    "com.example.mybundle",
++				},
++				Location: extractor.PackageLocation{
++					Descriptor: &location.Location{File: &location.File{
++						Path: filepath.FromSlash("testdata/manifest-bundle-uppercase"),
++					}},
++					Related: []location.Location{
++						location.FromPath(filepath.FromSlash("testdata/manifest-bundle-uppercase/MANIFEST.MF")),
++					},
++				},
++			}},
++		},
+ 		{
+ 			name:        "Test invalid group or artifact id in manifest.mf",
+ 			path:        filepath.FromSlash("testdata/invalid-ids"),
+diff --git a/extractor/filesystem/language/java/archive/manifest.go b/extractor/filesystem/language/java/archive/manifest.go
+index 81d23320..7300f0ca 100644
+--- a/extractor/filesystem/language/java/archive/manifest.go
++++ b/extractor/filesystem/language/java/archive/manifest.go
+@@ -146,14 +146,17 @@ func validGroupID(name string) bool {
+ }
+ 
+ func getArtifactID(h textproto.MIMEHeader) string {
+-	id := getArtifactIDForBundlePlugin(h)
+-	if id != "" {
+-		return id
++	// Maven artifact IDs are lowercase by convention (as getGroupID already
++	// does for the group); OSV keys the advisories on the lowercase
++	// coordinates, e.g. "junit:junit" rather than "junit:JUnit". Lowercase
++	// whatever path resolved the id, so bundle-plugin and known-id packages
++	// are normalized the same way.
++	if id := getArtifactIDForBundlePlugin(h); id != "" {
++		return strings.ToLower(id)
+ 	}
+ 
+-	id = getKnownArtifactIDFromName(h)
+-	if id != "" {
+-		return id
++	if id := getKnownArtifactIDFromName(h); id != "" {
++		return strings.ToLower(id)
+ 	}
+ 
+ 	keys := []string{
+@@ -168,7 +171,7 @@ func getArtifactID(h textproto.MIMEHeader) string {
+ 	for _, k := range keys {
+ 		log.Debugf("  %s: %s\n", k, h.Get(k))
+ 	}
+-	return getFirstValidArtifactID(h, keys)
++	return strings.ToLower(getFirstValidArtifactID(h, keys))
+ }
+ 
+ func getVersion(h textproto.MIMEHeader) string {
+diff --git a/extractor/filesystem/language/java/archive/testdata/manifest-bundle-uppercase/MANIFEST.MF b/extractor/filesystem/language/java/archive/testdata/manifest-bundle-uppercase/MANIFEST.MF
+new file mode 100644
+index 00000000..62598d0f
+--- /dev/null
++++ b/extractor/filesystem/language/java/archive/testdata/manifest-bundle-uppercase/MANIFEST.MF
+@@ -0,0 +1,6 @@
++Manifest-Version: 1.0
++Bundle-ManifestVersion: 2
++Bundle-Name: Example
++Bundle-SymbolicName: com.example.MyBundle
++Bundle-Version: 2.0.0
++Created-By: Apache Maven Bundle Plugin
+diff --git a/extractor/filesystem/language/java/archive/testdata/manifest-uppercase-artifact/MANIFEST.MF b/extractor/filesystem/language/java/archive/testdata/manifest-uppercase-artifact/MANIFEST.MF
+new file mode 100644
+index 00000000..9e599105
+--- /dev/null
++++ b/extractor/filesystem/language/java/archive/testdata/manifest-uppercase-artifact/MANIFEST.MF
+@@ -0,0 +1,7 @@
++Manifest-Version: 1.0
++Ant-Version: Apache Ant 1.9.6
++Created-By: 1.8.0_131-b11 (Oracle Corporation)
++Implementation-Title: JUnit
++Implementation-Version: 4.12
++Implementation-Vendor: JUnit
++Implementation-Vendor-Id: junit
+-- 
+2.56.1
+
