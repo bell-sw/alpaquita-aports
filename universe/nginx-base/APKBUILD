@@ -353,17 +353,21 @@ package() {
 	install -Dm644 "$srcdir"/$_pkgname.confd ./etc/conf.d/$_pkgname
 	install -Dm644 "$srcdir"/$_pkgname.logrotate ./etc/logrotate.d/$_pkgname
 
-	install -dm750 -o $pkgusers -g $_grp_ngx ./var/lib/$_pkgname
-	install -dm700 -o $pkgusers -g $_grp_ngx ./var/lib/$_pkgname/tmp
+	# The master process (root) chowns and chmods the temp directories and log
+	# files in these directories, so the nginx user must not own them,
+	# otherwise it could abuse it with symlinks to change ownership of
+	# arbitrary files (cf. CVE-2016-1247). The temp directories themselves
+	# are created by the master process.
+	install -dm750 -o root -g $_grp_ngx ./var/lib/$_pkgname
+	install -dm710 -o root -g $_grp_ngx ./var/lib/$_pkgname/tmp
+	install -dm755 -o root -g adm ./var/log/$_pkgname
+
 	install -dm755 -g $_grp_www ./var/www/localhost/htdocs
 
 	install -Dm644 "$srcdir"/default.conf ./usr/share/$_pkgname/http-default_server.conf
 
-	install -dm755 ./var/log
-	mv ./var/lib/$_pkgname/logs ./var/log/$_pkgname
-	chown $pkgusers:$_grp_ngx var/log/$_pkgname
-
 	ln -sf /$_modules_dir ./var/lib/$_pkgname/modules
+	rmdir ./var/lib/$_pkgname/logs
 	ln -sf /var/log/$_pkgname ./var/lib/$_pkgname/logs
 	ln -sf /run/$_pkgname ./var/lib/$_pkgname/run
 
@@ -458,7 +462,7 @@ c89fab6d3d4226e37f2a8d2122d825046fc9a787e464fc75351a19fbda5b47016ddb907e0a61241a
 a866a30d54f2bc5ace6b60796cc3e0abee0b2cf331d6075150de9c1b06d21c4ae43ce617d4ba0089a3bea453271a300d294431fc13c7ce7226e089af6aa9e9bb  default.conf
 426f0c317322af7cab152f2070398c7aa5c059276ba504617a212f1e060bbb1dd9edc54e62d4cf5f14e3678235351c808ebeabe8b122757c74b3f505e8427106  stream.conf
 09b110693e3f4377349ccea3c43cb8199c8579ee351eae34283299be99fdf764b0c1bddd552e13e4d671b194501618b29c822e1ad53b34101a73a63954363dbb  nginx.logrotate
-ee10a5687740dde0c3d18d8b3555f49fcdc6abfc0a3bc2de1de3be0e99951a346fe8027d916aab73071ecd4e2c50871e7c867aca3a7a0fd16e3374c5caed1c57  nginx.initd
+d517a430593f6b6370d033005600bf7a424ccbe025dd02ea330f9a304cc373fa32e309d67b044ac24dd9df94538b8d397333773f7f90ce23ff5438e57b84f964  nginx.initd
 0b9b9ed01ac077e334c034faa2679f6e26740fb3362eebf8cef82d22b2af2a3faaa53bae3c9e14af51cbf64720a7c66431905ca5cc43f978366456cc4e3b7f4a  nginx.confd
 05a880d5e48ac83be84498ed41fb4750211b827a9d7541acfd6ef494e5205a6e853d5594bfec3ab4ae668ea3f803e4f4b0ba550c76811971c8e266e42663c56d  ngx_brotli-1.0.0rc.tar.gz
 "
