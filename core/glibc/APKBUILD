@@ -4,7 +4,7 @@
 
 pkgname=glibc
 pkgver=2.39.0
-pkgrel=21
+pkgrel=22
 _glibcver=${pkgver%.*}
 _patch_ver="glibc-2.39-303-gc0ebe959a3"
 pkgdesc="GNU C Library"
@@ -43,6 +43,8 @@ source="
 	0121-CVE-2026-84243-intl-Restrict-path-traversal-when-using-LANGU.patch
 	0122-CVE-2026-121758-iconv-ISO-2022-CN-EXT-fix-SO-handling.patch
 	0123-CVE-2026-124024-iconvdata-IBM1390-IBM1399-encoders-read-past-input.patch
+	0124-CVE-2026-126765-posix-Fix-double-free-after-allocation-failure-in-glob.patch
+	0125-CVE-2026-121757-iconvdata-Avoid-advancing-read-pointer-twice-on-UHC-decoding-error.patch
 	"
 builddir="$srcdir/glibc-$_glibcver"
 options="!libc_musl lib64 ldpath-recursive !annobin"
@@ -58,6 +60,9 @@ subpackages="
 "
 
 # secfixes:
+#   2.39.0-r22:
+#     - CVE-2026-121757
+#     - CVE-2026-126765
 #   2.39.0-r21:
 #     - CVE-2026-124024
 #   2.39.0-r20:
@@ -189,6 +194,8 @@ check() {
 	make test t=libio/tst-fopen-ccs-empty # CVE-2026-18374
 	make test t=iconvdata/tst-iconv-iso-2022-cn-ext # CVE-2026-121758
 	make test t=iconvdata/tst-iconv-ibm1390 # CVE-2026-124024
+	make test t=posix/tst-glob-nospace # CVE-2026-126765
+	make test t=iconvdata/tst-bug35016 # CVE-2026-121757
 }
 
 _install_hwcaps()
@@ -360,4 +367,6 @@ f7a14808b7844c3500369a744027ba3eb49c24f1cd5c6988a02a7c2fd70a73d6b5c573fe769033f0
 79fbcd02c08f56602ca3ad7ca1ecaa23cefb20eabba6b1e11c5a37172d585299cbef649596b61b25cc6a558d69b744c93dae96077ad3a9d0fefef7c0f29b9796  0121-CVE-2026-84243-intl-Restrict-path-traversal-when-using-LANGU.patch
 31afb66126259f780db30dba4704069fb053fdbf35ded3a09c672be63d547b481bf51c452bf9bd810901dd900899684bda0cc42708859540dd1a0ab5307775f5  0122-CVE-2026-121758-iconv-ISO-2022-CN-EXT-fix-SO-handling.patch
 73f740411e0b6caa4db102a2b2f73753a981cb38e5697c021eed09e31e4b048abbeb6f014d180cca9ad22d0ec8913506e769284637d3cb8bd6967ef334f6d62a  0123-CVE-2026-124024-iconvdata-IBM1390-IBM1399-encoders-read-past-input.patch
+45dc032b53ae0ae5cbb9c7a5a56c516d145a34517a04298931dd278fc9fe4365e8f348efd89383cf29b5f14065e839f5d6c57beb98ba0c95f5958303e76e8097  0124-CVE-2026-126765-posix-Fix-double-free-after-allocation-failure-in-glob.patch
+507b18c157606b25fd6da540ddefd2147df3efc83b8d42695078d0d7444e902dedba4b85a9014c30a2b4e3f0cb0501bc5496580fa1ce836f1f1749e4fd5400a5  0125-CVE-2026-121757-iconvdata-Avoid-advancing-read-pointer-twice-on-UHC-decoding-error.patch
 "
