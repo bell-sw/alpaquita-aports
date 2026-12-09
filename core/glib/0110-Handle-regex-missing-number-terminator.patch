@@ -1,0 +1,130 @@
+From ec80449b1adafde823bff0bd10a4291337c38a47 Mon Sep 17 00:00:00 2001
+From: Nick Wilson <163766-ncw@users.noreply.gitlab.gnome.org>
+Date: Mon, 27 Oct 2025 16:42:45 +0100
+Subject: [PATCH 1/4] glib/tests/regex: Add a future-proof test case for
+ missing back reference
+
+This test applies to both old and newer versions of PCRE2 where
+back reference error has now increased the granularity and is referred
+as PCRE2_ERROR_MISSING_NUMBER_TERMINATOR instead.
+
+Co-Authored-By: Marco Trevisan <mail@3v1n0.net>
+---
+ glib/tests/regex.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/glib/tests/regex.c b/glib/tests/regex.c
+index d7a698ec6..13361c488 100644
+--- a/glib/tests/regex.c
++++ b/glib/tests/regex.c
+@@ -2642,6 +2642,7 @@ G_GNUC_END_IGNORE_DEPRECATIONS
+   TEST_NEW_FAIL ("\\666", G_REGEX_RAW, G_REGEX_ERROR_INVALID_OCTAL_VALUE);
+   TEST_NEW_FAIL ("^(?(DEFINE) abc | xyz ) ", 0, G_REGEX_ERROR_TOO_MANY_BRANCHES_IN_DEFINE);
+   TEST_NEW_FAIL ("a", G_REGEX_NEWLINE_CRLF | G_REGEX_NEWLINE_ANYCRLF, G_REGEX_ERROR_INCONSISTENT_NEWLINE_OPTIONS);
++  TEST_NEW_FAIL ("^(a)\\g\"3", 0, G_REGEX_ERROR_MISSING_BACK_REFERENCE);
+   TEST_NEW_FAIL ("^(a)\\g{3", 0, G_REGEX_ERROR_MISSING_BACK_REFERENCE);
+   TEST_NEW_FAIL ("^(a)\\g{0}", 0, G_REGEX_ERROR_INEXISTENT_SUBPATTERN_REFERENCE);
+   TEST_NEW ("abc(*FAIL:123)xyz", 0, 0);
+-- 
+2.49.0
+
+
+From 79f883aafb90f77f3df09e500b3427357a2ad2b5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Marco=20Trevisan=20=28Trevi=C3=B1o=29?= <mail@3v1n0.net>
+Date: Thu, 23 Oct 2025 22:35:42 +0200
+Subject: [PATCH 2/4] gregex: Handle PCRE2_ERROR_MISSING_NUMBER_TERMINATOR if
+ defined
+
+When the error is defined in a new enough PCRE2 we should handle it.
+
+However let's not define an error message for this in this commit (just
+let's use the old one that is generic enough), so that it can be backported
+to stable versions without having to require new translations.
+
+Closes: #3809
+---
+ glib/gregex.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/glib/gregex.c b/glib/gregex.c
+index 969c702b4..fac3f58fe 100644
+--- a/glib/gregex.c
++++ b/glib/gregex.c
+@@ -770,6 +770,9 @@ translate_compile_error (gint *errcode, const gchar **errmsg)
+       *errmsg = _("inconsistent NEWLINE options");
+       break;
+     case PCRE2_ERROR_BACKSLASH_G_SYNTAX:
++#ifdef PCRE2_ERROR_MISSING_NUMBER_TERMINATOR
++    case PCRE2_ERROR_MISSING_NUMBER_TERMINATOR:
++#endif
+       *errcode = G_REGEX_ERROR_MISSING_BACK_REFERENCE;
+       *errmsg = _("\\g is not followed by a braced, angle-bracketed, or quoted name or "
+                   "number, or by a plain number");
+-- 
+2.49.0
+
+
+From 3bfe253c515ec29bf35602edacab9837fe032984 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Marco=20Trevisan=20=28Trevi=C3=B1o=29?= <mail@3v1n0.net>
+Date: Thu, 23 Oct 2025 22:37:35 +0200
+Subject: [PATCH 3/4] tests/regex: Add the error messages to tests
+
+It can be useful for debugging purposes
+---
+ glib/tests/regex.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/glib/tests/regex.c b/glib/tests/regex.c
+index 13361c488..a774683f7 100644
+--- a/glib/tests/regex.c
++++ b/glib/tests/regex.c
+@@ -131,6 +131,8 @@ test_new_fail (gconstpointer d)
+ 
+   g_assert (regex == NULL);
+   g_assert_error (error, G_REGEX_ERROR, data->expected_error);
++  g_test_message ("Compiling pattern /%s/ failed with error: %s",
++                  data->pattern, error->message);
+   g_error_free (error);
+ }
+ 
+-- 
+2.49.0
+
+
+From 404aa575539ce562859114dda37459da919de255 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Marco=20Trevisan=20=28Trevi=C3=B1o=29?= <mail@3v1n0.net>
+Date: Thu, 23 Oct 2025 22:38:35 +0200
+Subject: [PATCH 4/4] gregex: Add translatable message for
+ PCRE2_ERROR_MISSING_NUMBER_TERMINATOR
+
+---
+ glib/gregex.c | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/glib/gregex.c b/glib/gregex.c
+index fac3f58fe..6dfb05f61 100644
+--- a/glib/gregex.c
++++ b/glib/gregex.c
+@@ -770,13 +770,16 @@ translate_compile_error (gint *errcode, const gchar **errmsg)
+       *errmsg = _("inconsistent NEWLINE options");
+       break;
+     case PCRE2_ERROR_BACKSLASH_G_SYNTAX:
+-#ifdef PCRE2_ERROR_MISSING_NUMBER_TERMINATOR
+-    case PCRE2_ERROR_MISSING_NUMBER_TERMINATOR:
+-#endif
+       *errcode = G_REGEX_ERROR_MISSING_BACK_REFERENCE;
+       *errmsg = _("\\g is not followed by a braced, angle-bracketed, or quoted name or "
+                   "number, or by a plain number");
+       break;
++#ifdef PCRE2_ERROR_MISSING_NUMBER_TERMINATOR
++    case PCRE2_ERROR_MISSING_NUMBER_TERMINATOR:
++      *errcode = G_REGEX_ERROR_MISSING_BACK_REFERENCE;
++      *errmsg = _("syntax error in subpattern number (missing terminator?)");
++      break;
++#endif
+     case PCRE2_ERROR_VERB_ARGUMENT_NOT_ALLOWED:
+       *errcode = G_REGEX_ERROR_BACKTRACKING_CONTROL_VERB_ARGUMENT_FORBIDDEN;
+       *errmsg = _("an argument is not allowed for (*ACCEPT), (*FAIL), or (*COMMIT)");
+-- 
+2.49.0
+
