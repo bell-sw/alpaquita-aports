@@ -1,6 +1,6 @@
 pkgname=qemu
 pkgver=11.1.4
-pkgrel=0
+pkgrel=1
 pkgdesc="QEMU is a generic machine emulator and virtualizer"
 url="https://qemu.org/"
 arch="all !armv7 !armhf !x86" # all 32-bit host systems has been dropped upstream
@@ -38,8 +38,6 @@ makedepends="
 	numactl-dev
 	pcre2-static
 	perl
-	pipewire-dev
-	pulseaudio-dev
 	py3-sphinx
 	py3-sphinx_rtd_theme
 	py3-sphinxcontrib-jquery
@@ -168,8 +166,6 @@ _modules="
 	accel-qtest
 	audio-alsa
 	audio-oss
-	audio-pa
-	audio-pipewire
 	audio-sdl
 	audio-spice
 	block-curl
@@ -425,7 +421,7 @@ build() {
 	cd "$builddir"/build
 	_compile_common \
 		--disable-linux-user \
-		--audio-drv-list=oss,alsa,sdl,pa,pipewire \
+		--audio-drv-list=oss,alsa,sdl \
 		--enable-bpf \
 		--enable-cap-ng \
 		--enable-capstone \
