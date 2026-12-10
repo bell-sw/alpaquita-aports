@@ -1,0 +1,27 @@
+From f9d3c9096a8a4c4011d6e67692c62b285a6239aa Mon Sep 17 00:00:00 2001
+From: Alexey Kodanev <aleksei.kodanev@bell-sw.com>
+Date: Thu, 10 Dec 2026 08:05:00 +0000
+Subject: [PATCH] aarch64: declare cpu features symbol hidden
+
+Match the definition in cpu-features.c. Without hidden visibility gcc
+emits a GOT load for _dl_aarch64_cpu_features().
+---
+ sysdeps/unix/sysv/linux/aarch64/cpu-features.h | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/sysdeps/unix/sysv/linux/aarch64/cpu-features.h b/sysdeps/unix/sysv/linux/aarch64/cpu-features.h
+index 7668f45d2e..7348ec998a 100644
+--- a/sysdeps/unix/sysv/linux/aarch64/cpu-features.h
++++ b/sysdeps/unix/sysv/linux/aarch64/cpu-features.h
+@@ -80,6 +80,7 @@ struct cpu_features
+   bool init_done;
+ };
+ 
+-extern struct cpu_features _dl_aarch64_cpu_features;
++extern struct cpu_features _dl_aarch64_cpu_features
++  attribute_hidden;
+ 
+ #endif /* _CPU_FEATURES_AARCH64_H  */
+-- 
+2.34.1
+
