@@ -4,7 +4,7 @@
 pkgname=expat
 pkgver=2.11.0
 _tagver=R_${pkgver//./_}
-pkgrel=0
+pkgrel=1
 pkgdesc="XML Parser library written in C"
 url="https://libexpat.github.io/"
 arch="all"
@@ -12,6 +12,10 @@ license="MIT"
 depends="libexpat=$pkgver-r$pkgrel"
 checkdepends="bash"
 source="https://github.com/libexpat/libexpat/releases/download/$_tagver/expat-$pkgver.tar.xz
+
+	0100-CVE-2026-137951.patch
+	0101-CVE-2026-137992.patch
+	0102-CVE-2026-139881.patch
 	"
 # pull in xmlwf for dev
 depends_dev="$pkgname=$pkgver-r$pkgrel"
@@ -19,6 +23,10 @@ depends_dev="$pkgname=$pkgver-r$pkgrel"
 subpackages="$pkgname-static $pkgname-dev $pkgname-doc lib$pkgname:libs"
 
 # secfixes:
+#   2.11.0-r1:
+#     - CVE-2026-137951
+#     - CVE-2026-137992
+#     - CVE-2026-139881
 #   2.11.0-r0:
 #     - CVE-2026-124317
 #     - CVE-2026-128241
@@ -134,4 +142,7 @@ package() {
 
 sha512sums="
 9a820eba2d2fc966d891e60e38c832a1477e16aa2f35c2f0e9cec36b10a70cccbf6b94dd2750b74925b74210543c57acb22b344ce522b7d03bfdadeeacbcca03  expat-2.11.0.tar.xz
+4e40d52932b5d43fc7936de25a94d50d48a9985d64e6bc672715bfd0ab4851ef812fa5c66b41cc8a9ad3692056fce326e97e04e15e346682a36aa9653f586be1  0100-CVE-2026-137951.patch
+e84f60f7641a89e62b306ecd7e78e0048169770aaf4acaa99c2f8d6df1bc694b3e0a39e1cb7fcec17e0164e064b06f5441f18c70778bbcbcd7476eb67a2845a8  0101-CVE-2026-137992.patch
+a74284fb45ed5bba4f6f3162c2cb510edf26f0dabef5c1be9fd43546551d2b3c0f1f6855b311f242bac12acc61eb68f3b32cd64c8861ea086c7bdd39d9befb24  0102-CVE-2026-139881.patch
 "
