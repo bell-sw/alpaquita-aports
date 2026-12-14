@@ -3,7 +3,7 @@
 
 pkgname=m4
 pkgver=1.4.21
-pkgrel=0
+pkgrel=1
 pkgdesc="GNU macro processor"
 url="https://www.gnu.org/software/m4"
 arch="all"
@@ -13,7 +13,13 @@ checkdepends="diffutils"
 subpackages="$pkgname-doc"
 source="https://ftp.gnu.org/gnu/m4/m4-$pkgver.tar.gz
 	format-security.patch
+
+	0100-CVE-2026-107189.patch
 	"
+
+# secfixes:
+#   1.4.21-r1:
+#     - CVE-2026-107189
 
 build() {
 	./configure \
@@ -38,4 +44,5 @@ package() {
 sha512sums="
 4d573245d31e14a1b2856abf7cd16f82ec01036956bb2c9ee09e6d9d3fcca518cf77d6864c915d4defa07771bf8503241017b37ce9027dcf4fafdd0fb20db582  m4-1.4.21.tar.gz
 33d76170cb506332cdda09faf1cf2b4d8adc42ee138fb55bb0f212990df892d5713d25cd7ad08ab9212db55439fd60ca32fd2b02c1c1e3f9a0b72f165f792582  format-security.patch
+fe635dcfa5d9f8fb61a3e0a7a458abddc47974dc349ea22a39898a08bdfcf0ed680967a940d79863667b377278a15db4286d89e00c66e4842b327cbd08622da2  0100-CVE-2026-107189.patch
 "
