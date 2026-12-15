@@ -1,4 +1,4 @@
-From 3f738dd520e414ee78040923aa439200937c2161 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Alexey Kodanev <aleksei.kodanev@bell-sw.com>
 Date: Fri, 8 Sep 2023 14:53:40 +0000
 Subject: [PATCH] support fmv_targets and fmv_functions variables
@@ -13,7 +13,7 @@ Subject: [PATCH] support fmv_targets and fmv_functions variables
  1 file changed, 54 insertions(+), 2 deletions(-)
 
 diff --git a/abuild.in b/abuild.in
-index f058442..1c786cf 100644
+index 4cf8080..4e575e1 100644
 --- a/abuild.in
 +++ b/abuild.in
 @@ -764,6 +764,7 @@ default_prepare() {
@@ -34,7 +34,7 @@ index f058442..1c786cf 100644
  	if [ -z "$failed" ]; then
  		return 0
  	fi
-@@ -1910,7 +1914,7 @@ build_abuildrepo() {
+@@ -1893,7 +1897,7 @@ build_abuildrepo() {
  		set_source_date
  
  		for part in remove_libc_tags validate builddeps clean fetch unpack prepare mkusers build \
@@ -43,7 +43,7 @@ index f058442..1c786cf 100644
  			runpart $part
  		done
  		_endtime=$(date -u +%s)
-@@ -2518,7 +2522,7 @@ rootbld_actions() {
+@@ -2501,7 +2505,7 @@ rootbld_actions() {
  	if ! want_check; then
  		_check=
  	fi
@@ -52,7 +52,7 @@ index f058442..1c786cf 100644
  		runpart $part
  	done
  }
-@@ -3182,6 +3186,54 @@ remove_cflags()
+@@ -3164,6 +3168,54 @@ remove_cflags()
  	export CPPFLAGS="${CPPFLAGS//$f/}"
  }
  
@@ -107,6 +107,3 @@ index f058442..1c786cf 100644
  if options_has "!annobin" || [ -n "$ABUILD_DISABLE_ANNOBIN" ] ; then
  	remove_cflags "-fplugin=annobin"
  fi
--- 
-2.55.0
-

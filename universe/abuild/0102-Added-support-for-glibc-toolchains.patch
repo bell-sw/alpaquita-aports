@@ -1,17 +1,17 @@
-From d44d18086f9ee41b033803cab987b18e17ee698c Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Denis Kononenko <denis.kononenko@bell-sw.com>
 Date: Thu, 20 Jan 2022 09:25:14 +0000
 Subject: [PATCH] Added support for glibc toolchains
 
 ---
  Makefile             |  3 +++
- abuild.in            | 37 ++++++++++++++++++++++++++--------
+ abuild.in            | 33 +++++++++++++++++++++++++------
  functions.sh.in      | 47 +++-----------------------------------------
  tests/functions_test |  2 +-
- 4 files changed, 36 insertions(+), 53 deletions(-)
+ 4 files changed, 34 insertions(+), 51 deletions(-)
 
 diff --git a/Makefile b/Makefile
-index 8566ed4..44eaf92 100644
+index 9df02e2..b329424 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -8,6 +8,8 @@ sharedir		?= $(prefix)/share/$(PACKAGE)
@@ -32,7 +32,7 @@ index 8566ed4..44eaf92 100644
  SSL_CFLAGS	?= $(shell pkg-config --cflags openssl)
  SSL_LDFLAGS	?= $(shell pkg-config --cflags openssl)
 diff --git a/abuild.in b/abuild.in
-index ed0df8e..542fde1 100644
+index 7cc0b8b..f838c51 100644
 --- a/abuild.in
 +++ b/abuild.in
 @@ -74,6 +74,25 @@ error() {
@@ -97,21 +97,8 @@ index ed0df8e..542fde1 100644
  		if is_remote "$s"; then
  			s=$(filename_from_uri $s)
  			msg "Cleaning downloaded $s ..."
-@@ -2395,7 +2414,7 @@ builddeps() {
- # replace the sha512sums in the APKBUILD
- checksum() {
- 	local s files name
--	[ -z "$source" ] && [ -n "${sha256sums}${sha512sums}" ] \
-+	[ -z "$source_all" ] && [ -n "${sha256sums}${sha512sums}" ] \
- 		&& msg "Removing checksums from $APKBUILD"
- 	sed -E -i \
- 		-e '/^sha[0-9]+sums=".*"$/d' \
-@@ -2407,10 +2426,10 @@ checksum() {
- 
- 	sha256sums=
+@@ -2382,7 +2401,7 @@ checksum() {
  	sha512sums=
--	[ -z "$source" ] && return 0
-+	[ -z "$source_all" ] && return 0
  
  	sumalgo=none fetch
 -	for s in $source; do
@@ -119,7 +106,7 @@ index ed0df8e..542fde1 100644
  		name="$(filename_from_uri $s)"
  		case " $files " in
  		*" $name "*) die "duplicate found in \$source: $name";;
-@@ -2715,7 +2734,7 @@ listpkg() {
+@@ -2697,7 +2716,7 @@ listpkg() {
  
  source_has() {
  	local i
@@ -128,7 +115,7 @@ index ed0df8e..542fde1 100644
  		[ "$1" = "${i##*/}" ] && return 0
  		[ "$1" = "${i%%::*}" ] && return 0
  	done
-@@ -2994,6 +3013,8 @@ cd "$startdir" || die
+@@ -2976,6 +2995,8 @@ cd "$startdir" || die
  
  builddir=${builddir:-"$srcdir/$pkgname-$pkgver"}
  
@@ -215,6 +202,3 @@ index 2b42a7c..dfebf4e 100755
  		for var in CC CXX HOSTCC HOSTCXX HOSTLD BUILDCC BUILDCXX BUILDLD; do
  			cat >script<<-EOF
  				unset $var
--- 
-2.55.0
-

@@ -1,4 +1,4 @@
-From 8c3cf6851be6e75e86ceae6d88c8209eb0236f30 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Dmitry Klochkov <dmitry.klochkov@bell-sw.com>
 Date: Thu, 7 Dec 2023 19:43:25 +0300
 Subject: [PATCH] abuild: add option -X for skipping running the check command
@@ -9,10 +9,10 @@ Subject: [PATCH] abuild: add option -X for skipping running the check command
  1 file changed, 6 insertions(+), 4 deletions(-)
 
 diff --git a/abuild.in b/abuild.in
-index 1c786cf..37df336 100644
+index 4e575e1..820b784 100644
 --- a/abuild.in
 +++ b/abuild.in
-@@ -1900,7 +1900,7 @@ build_abuildrepo() {
+@@ -1883,7 +1883,7 @@ build_abuildrepo() {
  	if options_has "checkroot"; then
  		_check=check_fakeroot
  	fi
@@ -21,7 +21,7 @@ index 1c786cf..37df336 100644
  		_check=
  	fi
  	if ! apk_up2date || [ -n "$force" ]; then
-@@ -2519,7 +2519,7 @@ rootbld_actions() {
+@@ -2502,7 +2502,7 @@ rootbld_actions() {
  	if options_has "checkroot"; then
  		_check=check_fakeroot
  	fi
@@ -30,7 +30,7 @@ index 1c786cf..37df336 100644
  		_check=
  	fi
  	for part in symlinksrc unpack prepare build $_check check_fmv rootpkg; do
-@@ -3039,6 +3039,7 @@ usage() {
+@@ -3021,6 +3021,7 @@ usage() {
  		 -r  Install missing dependencies from system repository (using \$SUDO_APK)
  		 -s  Set source package destination directory
  		 -v  Verbose: show every command as it is run (very noisy)
@@ -38,7 +38,7 @@ index 1c786cf..37df336 100644
  
  		Commands:
  		  build       Compile package in \$builddir
-@@ -3071,8 +3072,8 @@ usage() {
+@@ -3053,8 +3054,8 @@ usage() {
  }
  
  APKBUILD="${APKBUILD:-./APKBUILD}"
@@ -49,7 +49,7 @@ index 1c786cf..37df336 100644
  	case $opt in
  		'A') echo "$CARCH"; exit 0;;
  		'c') enable_colors
-@@ -3094,6 +3095,7 @@ while getopts ":AcC:dD:fFhkKmnP:qrs:vV" opt; do
+@@ -3076,6 +3077,7 @@ while getopts ":AcC:dD:fFhkKmnP:qrs:vV" opt; do
  		's') SRCDEST=$OPTARG;;
  		'v') verbose="-v"; set -x;;
  		'V') echo "$program $program_version"; exit 0;;
@@ -57,6 +57,3 @@ index 1c786cf..37df336 100644
  		'?') error "Unrecognized option: $OPTARG"; usage >&2; exit 1;;
  	esac
  done
--- 
-2.55.0
-
