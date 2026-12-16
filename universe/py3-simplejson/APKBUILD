@@ -1,0 +1,41 @@
+pkgname=py3-simplejson
+pkgver=4.3.0
+pkgrel=0
+pkgdesc="Simple, fast, extensible JSON encoder/decoder for Python"
+url="https://github.com/simplejson/simplejson"
+arch="all"
+license="MIT"
+makedepends="
+	py3-gpep517
+	py3-setuptools
+	py3-wheel
+	python3-dev
+	"
+subpackages="$pkgname-pyc"
+source="https://github.com/simplejson/simplejson/archive/refs/tags/v$pkgver/simplejson-v$pkgver.tar.gz"
+builddir="$srcdir"/simplejson-$pkgver
+
+provides="py-simplejson=$pkgver-r$pkgrel" # backwards compatibility
+replaces="py-simplejson" # backwards compatiblity
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m unittest discover
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/*.whl
+	rm -rf "$pkgdir"/usr/lib/python*/site-packages/simplejson/tests/
+}
+
+sha512sums="
+50a20df1f84a8f16deb9e45cfd1509d5d17b065c975a2b8e233e6a53135138bccb1944b60ebbdaac8086520dc21fbf1029acf5e54b2efd8e196f59aa2f2c2657  simplejson-v4.3.0.tar.gz
+"
