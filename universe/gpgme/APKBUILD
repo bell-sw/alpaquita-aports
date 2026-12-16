@@ -1,6 +1,6 @@
 pkgname=gpgme
 pkgver=1.24.2
-pkgrel=1
+pkgrel=2
 pkgdesc="gnupg made easy"
 url="https://www.gnupg.org/related_software/gpgme/"
 arch="all"
@@ -31,6 +31,8 @@ subpackages="
 	"
 source="https://www.gnupg.org/ftp/gcrypt/gpgme/gpgme-$pkgver.tar.bz2
 	lfs64.patch
+
+	0100-CVE-2026-129975.patch
 	"
 
 case "$CARCH" in
@@ -44,6 +46,10 @@ x86|armhf|armv7)
 	options="$options !check"
 	;;
 esac
+
+# secfixes:
+#   1.24.2-r2:
+#     - CVE-2026-129975
 
 build() {
 	./configure \
@@ -90,4 +96,5 @@ py3() {
 sha512sums="
 ad69101d1fceef6cd1dd6d5348f6f2be06912da6b6a7d0fece3ce08cf35054e6953b80ca9c4748554882892faa44e7c54e705cf25bbf2b796cd4ad12b09da185  gpgme-1.24.2.tar.bz2
 14856041423365463d0e479b85c721f88761e507b480dfde3cda2deb2a323055f016125651a55f7c1b821cec76d2721196407c40c37dbe256959d9b3e1fdecf5  lfs64.patch
+e232d68c86e4c4b1793cb4be8cf62a72feeb3924f6900bf7b38d6386722357c1294352ae33775bc3714180bf671b75142a241d109b7d7935ef0fd637509c39cc  0100-CVE-2026-129975.patch
 "
