@@ -2,7 +2,7 @@ pkgname=docker
 pkgver=28.3.3
 _cli_commit=980b85681696fbd95927fd8ded8f6d91bdca95b0    # https://github.com/docker/cli/releases/tag/v$pkgver
 _moby_commit=bea959c7b793b32a893820b97c4eadc7c87fabb0   # https://github.com/moby/moby/releases/tag/v$pkgver
-pkgrel=18
+pkgrel=19
 pkgdesc="Pack, ship and run any application as a lightweight container"
 url="https://www.docker.io/"
 arch="all"
@@ -15,6 +15,8 @@ options="net chmod-clean"
 install="$pkgname-engine.pre-install"
 
 # secfixes:
+#   28.3.3-r19:
+#     - CVE-2026-17106
 #   28.3.3-r17:
 #     - CVE-2026-41567
 #     - CVE-2026-41568
@@ -88,6 +90,8 @@ source="
 	0101-CVE-2026-41568.patch
 	0102-CVE-2026-42306.patch
 	0103-resolve-symlinks-before-os-Root-mount-ops.patch
+	0104-Revert-remove-aliases-for-deprecated-types-and-funct.diff
+	9999-go-mod.patch
 	"
 
 builddir="$srcdir"
@@ -101,6 +105,26 @@ export GOCACHE="${GOCACHE:-"$srcdir/go-cache"}"
 export GOTMPDIR="${GOTMPDIR:-"$srcdir"}"
 export GOMODCACHE="${GOMODCACHE:-"$srcdir/go"}"
 export CGO_ENABLED=1 # go1.22 needs this
+
+prepare() {
+	default_prepare
+
+	local dir; for dir in "$_moby_builddir" "$_cli_builddir"; do
+		cd "$dir"
+		mv vendor.mod go.mod
+		mv vendor.sum go.sum
+		GO111MODULE=on go mod vendor
+		# This is needed to work around the following error due to
+		# upgrade of go-archive from v0.1.0 to v0.3.0:
+		#
+		#   daemon/graphdriver/fsdiff.go:67:51: undefined: archive.Uncompressed
+		#
+		patch -d "vendor/github.com/moby/go-archive" -p1 \
+			-i "$srcdir"/0104-Revert-remove-aliases-for-deprecated-types-and-funct.diff
+		mv go.mod vendor.mod
+		mv go.sum vendor.sum
+	done
+}
 
 build() {
 	export AUTO_GOPATH=1
@@ -215,4 +239,6 @@ cb2b8e2e1529fc7f80b337104cb2b2c9bdeddaef9171d34bc8b7e0a7ebdeda963eefce97da4cf52c
 c45c3616914e1e38c3231ca284ff62b697281193b2f2d2705c82336c00e628a4545e798bc59384c4a6d7367a08a157014208569f0bf9605f658649dda0ec196b  0101-CVE-2026-41568.patch
 57126aede210df7a52a951e02515500e2cdbc9ba171fbada580cd3c45843f66834fc1f8eed89590d02185ab73063aa9226d272d7fe901a173c7ddc78a40cd088  0102-CVE-2026-42306.patch
 9040bd2b5c1ebd427529dd858c67924b342c2537df6ed3c2b22f037d54cded3d63f40f2dc775c758dde57f00d7573c519944388abc8f01cc964f674d807d49a9  0103-resolve-symlinks-before-os-Root-mount-ops.patch
+620ad0b99e91e09bb57645eb8116d0076271f98d750536cbbf35a87e5d4c96cbffce58e50a534f2035a55caf44400bbd6bfad66bcbe906da8da75844cd638afd  0104-Revert-remove-aliases-for-deprecated-types-and-funct.diff
+76a840ff378ee25a244428726fc4856c41652c27a88ea88be9790ca6b6a3b3458c55b2d95a907efa842eab807b56bafa26e2b0ed59b76bcd2a339b1bb3bf91b2  9999-go-mod.patch
 "
