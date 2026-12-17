@@ -1,0 +1,1536 @@
+Patch-Source: https://github.com/npm/cli/pull/10405
+---
+
+From f729c986fc7e3bfbaf019941f0f85b9eead7aa75 Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Wed, 2 Dec 2026 22:43:36 +0000
+Subject: [PATCH 01/14] deps: glob@14.0.7
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 6e57733a-b3c1-4df3-aee7-3d3010798bf8
+---
+ node_modules/glob/package.json        | 46 +++++++++++++++++++--------
+ node_modules/path-scurry/package.json | 30 ++++++++++-------
+ package.json                          |  2 +-
+ 3 files changed, 51 insertions(+), 27 deletions(-)
+
+diff --git a/node_modules/glob/package.json b/node_modules/glob/package.json
+index 03ed191..da42ce6 100644
+--- a/node_modules/glob/package.json
++++ b/node_modules/glob/package.json
+@@ -1,10 +1,14 @@
+ {
+   "author": "Isaac Z. Schlueter <i@izs.me> (https://blog.izs.me/)",
+   "name": "glob",
++  "publishConfig": {
++    "tag": "v14-legacy"
++  },
+   "description": "the most correct and second fastest glob implementation in JavaScript",
+-  "version": "13.0.6",
++  "version": "14.0.7",
+   "type": "module",
+   "tshy": {
++    "selfLink": false,
+     "exports": {
+       "./package.json": "./package.json",
+       "./raw": "./src/index.ts",
+@@ -51,42 +55,49 @@
+     "url": "git@github.com:isaacs/node-glob.git"
+   },
+   "files": [
+-    "dist"
++    "dist",
++    "src"
+   ],
+   "scripts": {
+     "preversion": "npm test",
+-    "postversion": "npm publish",
+-    "prepublishOnly": "npm run benchclean; git push origin --follow-tags",
++    "postversion": "git push origin --follow-tags",
+     "prepare": "tshy && bash scripts/build.sh",
+     "pretest": "npm run prepare",
+     "presnap": "npm run prepare",
+     "test": "tap",
+     "snap": "tap",
+-    "format": "prettier --write . --log-level warn",
++    "posttest": "npm run lint",
++    "postsnap": "npm run lint",
++    "format": "prettier --write .",
++    "lint": "oxlint --fix src test",
++    "postlint": "npm run format",
+     "typedoc": "typedoc",
+     "profclean": "rm -f v8.log profile.txt",
+     "test-regen": "npm run profclean && TEST_REGEN=1 node --no-warnings --loader ts-node/esm test/00-setup.ts",
+     "prebench": "npm run prepare",
+     "bench": "bash benchmark.sh",
++    "bench:docker": "bash bench-docker/bench.sh",
+     "preprof": "npm run prepare",
+     "prof": "bash prof.sh",
+     "benchclean": "node benchclean.cjs"
+   },
+   "dependencies": {
+-    "minimatch": "^10.2.2",
++    "minimatch": "^11.0.5",
+     "minipass": "^7.1.3",
+-    "path-scurry": "^2.0.2"
++    "path-scurry": "^3.0.0"
+   },
+   "devDependencies": {
+-    "@types/node": "^25.3.0",
+-    "esbuild": "^0.27.3",
+-    "memfs": "^4.50.0",
++    "@types/node": "^26.6.5",
++    "esbuild": "^0.28.2",
++    "memfs": "^4.80.0",
+     "mkdirp": "^3.0.1",
+-    "prettier": "^3.6.2",
++    "oxlint": "^1.90.0",
++    "oxlint-tsgolint": "^7.0.2005",
++    "prettier": "^3.9.10",
+     "rimraf": "^6.1.3",
+-    "tap": "^21.6.1",
+-    "tshy": "^3.3.2",
+-    "typedoc": "^0.28.17"
++    "tap": "^21.8.0",
++    "tshy": "^4.1.3",
++    "typedoc": "^0.28.20"
+   },
+   "license": "BlueOak-1.0.0",
+   "funding": {
+@@ -94,5 +105,12 @@
+   },
+   "engines": {
+     "node": "18 || 20 || >=22"
++  },
++  "allowScripts": {
++    "esbuild@0.28.2": true,
++    "file:../../../../developer/isaacs/minimatch": true,
++    "minimatch": true,
++    "file:../../path-scurry": true,
++    "path-scurry": true
+   }
+ }
+diff --git a/node_modules/path-scurry/package.json b/node_modules/path-scurry/package.json
+index 68123fb..b2a02d5 100644
+--- a/node_modules/path-scurry/package.json
++++ b/node_modules/path-scurry/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "path-scurry",
+-  "version": "2.0.2",
++  "version": "3.0.3",
+   "description": "walk paths fast and efficiently",
+   "author": "Isaac Z. Schlueter <i@izs.me> (https://blog.izs.me)",
+   "main": "./dist/commonjs/index.js",
+@@ -24,27 +24,33 @@
+   "license": "BlueOak-1.0.0",
+   "scripts": {
+     "preversion": "npm test",
+-    "postversion": "npm publish",
+-    "prepublishOnly": "git push origin --follow-tags",
++    "postversion": "git push origin --follow-tags",
+     "prepare": "tshy",
+     "pretest": "npm run prepare",
+     "presnap": "npm run prepare",
+-    "test": "tap",
+-    "snap": "tap",
+-    "format": "prettier --write . --log-level warn",
++    "test": "ubq",
++    "snap": "ubq --update",
++    "format": "oxfmt --write",
++    "postformat": "npm run lint",
++    "lint": "oxlint --type-aware --type-check",
+     "typedoc": "typedoc --tsconfig tsconfig-esm.json ./src/*.ts",
+     "bench": "bash ./scripts/bench.sh"
+   },
+   "devDependencies": {
+     "@nodelib/fs.walk": "^3.0.1",
+-    "@types/node": "^25.3.0",
++    "@types/node": "^26.6.11",
+     "mkdirp": "^3.0.0",
+-    "prettier": "^3.3.2",
+-    "rimraf": "^6.1.3",
+-    "tap": "^21.6.1",
++    "oxfmt": "^0.80.0",
++    "oxlint": "^1.95.0",
++    "oxlint-tsgolint": "^7.0.2009",
++    "rimraf": "^6.1.4",
+     "ts-node": "^10.9.2",
+-    "tshy": "^3.3.2",
+-    "typedoc": "^0.28.17"
++    "tshy": "^4.1.4",
++    "typedoc": "^0.28.17",
++    "ubqtest": "^1.0.0"
++  },
++  "ubq": {
++    "coverage": "full"
+   },
+   "engines": {
+     "node": "18 || 20 || >=22"
+diff --git a/package.json b/package.json
+index cc70def..dbd534b 100644
+--- a/package.json
++++ b/package.json
+@@ -68,7 +68,7 @@
+     "diff": "^8.0.2",
+     "fastest-levenshtein": "^1.0.16",
+     "fs-minipass": "^3.0.3",
+-    "glob": "^13.0.6",
++    "glob": "^14.0.7",
+     "graceful-fs": "^4.2.11",
+     "hosted-git-info": "^10.1.1",
+     "ini": "^7.0.0",
+-- 
+2.42.4
+
+
+From 9fc587f32e9fc66707ee32cf70b675dc8550a3c7 Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Wed, 2 Dec 2026 22:43:41 +0000
+Subject: [PATCH 02/14] deps: minimatch@11.0.10
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 6e57733a-b3c1-4df3-aee7-3d3010798bf8
+---
+ node_modules/@npmcli/arborist/package.json |  2 +-
+ node_modules/libnpmdiff/package.json       |  2 +-
+ node_modules/minimatch/package.json        | 41 ++++++++++++++--------
+ package.json                               |  2 +-
+ 4 files changed, 29 insertions(+), 18 deletions(-)
+
+diff --git a/node_modules/@npmcli/arborist/package.json b/node_modules/@npmcli/arborist/package.json
+index 74efe09..ebaaf54 100644
+--- a/node_modules/@npmcli/arborist/package.json
++++ b/node_modules/@npmcli/arborist/package.json
+@@ -22,7 +22,7 @@
+     "hosted-git-info": "^10.1.1",
+     "json-stringify-nice": "^1.1.4",
+     "lru-cache": "^11.2.1",
+-    "minimatch": "^10.0.3",
++    "minimatch": "^11.0.10",
+     "nopt": "^10.0.1",
+     "npm-install-checks": "^9.0.0",
+     "npm-package-arg": "^14.0.0",
+diff --git a/node_modules/libnpmdiff/package.json b/node_modules/libnpmdiff/package.json
+index 21b31e1..e8d9919 100644
+--- a/node_modules/libnpmdiff/package.json
++++ b/node_modules/libnpmdiff/package.json
+@@ -51,7 +51,7 @@
+     "@npmcli/installed-package-contents": "^5.0.0",
+     "binary-extensions": "^3.0.0",
+     "diff": "^8.0.2",
+-    "minimatch": "^10.0.3",
++    "minimatch": "^11.0.10",
+     "npm-package-arg": "^14.0.0",
+     "pacote": "^22.0.0",
+     "tar": "^7.5.1"
+diff --git a/node_modules/minimatch/package.json b/node_modules/minimatch/package.json
+index 211875c..9df036f 100644
+--- a/node_modules/minimatch/package.json
++++ b/node_modules/minimatch/package.json
+@@ -2,10 +2,10 @@
+   "author": "Isaac Z. Schlueter <i@izs.me> (http://blog.izs.me)",
+   "name": "minimatch",
+   "description": "a glob matcher in javascript",
+-  "version": "10.2.5",
++  "version": "11.0.10",
+   "repository": {
+     "type": "git",
+-    "url": "git@github.com:isaacs/minimatch"
++    "url": "git+ssh://git@github.com/isaacs/minimatch.git"
+   },
+   "main": "./dist/commonjs/index.js",
+   "types": "./dist/commonjs/index.d.ts",
+@@ -27,13 +27,12 @@
+   ],
+   "scripts": {
+     "preversion": "npm test",
+-    "postversion": "npm publish",
+-    "prepublishOnly": "git push origin --follow-tags",
++    "postversion": "git push origin --follow-tags",
+     "prepare": "tshy",
+     "pretest": "npm run prepare",
+     "presnap": "npm run prepare",
+-    "test": "tap",
+-    "snap": "tap",
++    "test": "ubq",
++    "snap": "ubq --update",
+     "format": "prettier --write .",
+     "benchmark": "node benchmark/index.js",
+     "typedoc": "typedoc --tsconfig .tshy/esm.json ./src/*.ts",
+@@ -42,17 +41,17 @@
+     "postlint": "npm run format"
+   },
+   "engines": {
+-    "node": "18 || 20 || >=22"
++    "node": "20 || >=22"
+   },
+   "devDependencies": {
+-    "@types/node": "^25.5.0",
++    "@types/node": "^26.6.5",
+     "mkdirp": "^3.0.1",
+-    "oxlint": "^1.57.0",
+-    "oxlint-tsgolint": "^0.18.1",
+-    "prettier": "^3.8.1",
+-    "tap": "^21.6.2",
+-    "tshy": "^4.0.0",
+-    "typedoc": "^0.28.18"
++    "oxlint": "^1.90.0",
++    "oxlint-tsgolint": "^7.0.2001",
++    "prettier": "^3.9.6",
++    "tshy": "^4.1.3",
++    "typedoc": "^0.28.20",
++    "ubqtest": "^1.0.0"
+   },
+   "funding": {
+     "url": "https://github.com/sponsors/isaacs"
+@@ -68,6 +67,18 @@
+   "type": "module",
+   "module": "./dist/esm/index.js",
+   "dependencies": {
+-    "brace-expansion": "^5.0.5"
++    "@isaacs/nonrecursive-glob-match": "^1.1.0",
++    "brace-expansion": "^5.0.12"
++  },
++  "ubq": {
++    "include": [
++      "test/**/*.js",
++      "test/**/*.ts"
++    ],
++    "exclude": [
++      "test/patterns.js",
++      "test/fixtures/**"
++    ],
++    "coverage": "full"
+   }
+ }
+diff --git a/package.json b/package.json
+index dbd534b..986475e 100644
+--- a/package.json
++++ b/package.json
+@@ -86,7 +86,7 @@
+     "libnpmteam": "^9.0.0",
+     "libnpmversion": "^9.0.0",
+     "make-fetch-happen": "^16.0.1",
+-    "minimatch": "^10.2.5",
++    "minimatch": "^11.0.10",
+     "minipass": "^7.1.3",
+     "minipass-pipeline": "^1.2.4",
+     "ms": "^2.1.2",
+-- 
+2.42.4
+
+
+From 185cc8211af64a8ef10bd95023b3cfd67fa91c9c Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Wed, 2 Dec 2026 22:43:46 +0000
+Subject: [PATCH 03/14] deps: @sigstore/tuf@5.0.2
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 6e57733a-b3c1-4df3-aee7-3d3010798bf8
+---
+ node_modules/@sigstore/protobuf-specs/package.json        | 2 +-
+ node_modules/@sigstore/tuf/package.json                   | 8 ++++----
+ .../{ => tuf-js/node_modules}/@tufjs/models/package.json  | 4 ++--
+ node_modules/tuf-js/package.json                          | 6 +++---
+ package.json                                              | 2 +-
+ 5 files changed, 11 insertions(+), 11 deletions(-)
+ rename node_modules/{ => tuf-js/node_modules}/@tufjs/models/package.json (94%)
+
+diff --git a/node_modules/@sigstore/protobuf-specs/package.json b/node_modules/@sigstore/protobuf-specs/package.json
+index bdd434e..2659cc2 100644
+--- a/node_modules/@sigstore/protobuf-specs/package.json
++++ b/node_modules/@sigstore/protobuf-specs/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@sigstore/protobuf-specs",
+-  "version": "0.5.1",
++  "version": "0.5.2",
+   "description": "code-signing for npm packages",
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+diff --git a/node_modules/@sigstore/tuf/package.json b/node_modules/@sigstore/tuf/package.json
+index 16bf7f7..4f0d7ba 100644
+--- a/node_modules/@sigstore/tuf/package.json
++++ b/node_modules/@sigstore/tuf/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@sigstore/tuf",
+-  "version": "5.0.0",
++  "version": "5.0.2",
+   "description": "Client for the Sigstore TUF repository",
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+@@ -28,12 +28,12 @@
+   },
+   "devDependencies": {
+     "@sigstore/jest": "^0.0.0",
+-    "@tufjs/repo-mock": "^5.0.0",
++    "@tufjs/repo-mock": "^5.0.3",
+     "@types/make-fetch-happen": "^10.0.4"
+   },
+   "dependencies": {
+-    "@sigstore/protobuf-specs": "^0.5.0",
+-    "tuf-js": "^6.0.0"
++    "@sigstore/protobuf-specs": "^0.5.2",
++    "tuf-js": "^6.0.3"
+   },
+   "engines": {
+     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+diff --git a/node_modules/@tufjs/models/package.json b/node_modules/tuf-js/node_modules/@tufjs/models/package.json
+similarity index 94%
+rename from node_modules/@tufjs/models/package.json
+rename to node_modules/tuf-js/node_modules/@tufjs/models/package.json
+index de54f51..c24f51c 100644
+--- a/node_modules/@tufjs/models/package.json
++++ b/node_modules/tuf-js/node_modules/@tufjs/models/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@tufjs/models",
+-  "version": "5.0.0",
++  "version": "5.0.3",
+   "description": "TUF metadata models",
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+@@ -29,7 +29,7 @@
+   "homepage": "https://github.com/theupdateframework/tuf-js/tree/main/packages/models#readme",
+   "dependencies": {
+     "@tufjs/canonical-json": "2.0.0",
+-    "minimatch": "^10.2.1"
++    "minimatch": "^11.0.9"
+   },
+   "engines": {
+     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+diff --git a/node_modules/tuf-js/package.json b/node_modules/tuf-js/package.json
+index d311a6a..3bf57c7 100644
+--- a/node_modules/tuf-js/package.json
++++ b/node_modules/tuf-js/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "tuf-js",
+-  "version": "6.0.0",
++  "version": "6.0.3",
+   "description": "JavaScript implementation of The Update Framework (TUF)",
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+@@ -28,13 +28,13 @@
+   },
+   "homepage": "https://github.com/theupdateframework/tuf-js/tree/main/packages/client#readme",
+   "devDependencies": {
+-    "@tufjs/repo-mock": "5.0.0",
++    "@tufjs/repo-mock": "5.0.3",
+     "@types/debug": "^4.1.13",
+     "@types/retry": "^0.12.5"
+   },
+   "dependencies": {
+     "@gar/promise-retry": "^1.0.3",
+-    "@tufjs/models": "5.0.0",
++    "@tufjs/models": "5.0.3",
+     "debug": "^4.4.3"
+   },
+   "engines": {
+diff --git a/package.json b/package.json
+index 986475e..fc99567 100644
+--- a/package.json
++++ b/package.json
+@@ -58,7 +58,7 @@
+     "@npmcli/promise-spawn": "^10.0.1",
+     "@npmcli/redact": "^5.0.0",
+     "@npmcli/run-script": "^11.0.0",
+-    "@sigstore/tuf": "^5.0.0",
++    "@sigstore/tuf": "^5.0.2",
+     "abbrev": "^5.0.0",
+     "archy": "~1.0.0",
+     "bin-links": "^7.0.1",
+-- 
+2.42.4
+
+
+From 3be23fce74e1105987275d7ddeafa3cd694e243f Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Wed, 2 Dec 2026 22:43:50 +0000
+Subject: [PATCH 04/14] deps: @npmcli/map-workspaces@6.0.1
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 6e57733a-b3c1-4df3-aee7-3d3010798bf8
+---
+ node_modules/@npmcli/arborist/package.json       |  2 +-
+ node_modules/@npmcli/config/package.json         |  2 +-
+ node_modules/@npmcli/map-workspaces/package.json | 12 ++++++------
+ node_modules/@npmcli/package-json/package.json   |  8 ++++----
+ package.json                                     |  2 +-
+ 5 files changed, 13 insertions(+), 13 deletions(-)
+
+diff --git a/node_modules/@npmcli/arborist/package.json b/node_modules/@npmcli/arborist/package.json
+index ebaaf54..483270d 100644
+--- a/node_modules/@npmcli/arborist/package.json
++++ b/node_modules/@npmcli/arborist/package.json
+@@ -7,7 +7,7 @@
+     "@isaacs/string-locale-compare": "^1.1.0",
+     "@npmcli/fs": "^6.0.0",
+     "@npmcli/installed-package-contents": "^5.0.0",
+-    "@npmcli/map-workspaces": "^6.0.0",
++    "@npmcli/map-workspaces": "^6.0.1",
+     "@npmcli/metavuln-calculator": "^10.0.0",
+     "@npmcli/name-from-folder": "^5.0.0",
+     "@npmcli/node-gyp": "^6.0.0",
+diff --git a/node_modules/@npmcli/config/package.json b/node_modules/@npmcli/config/package.json
+index fdc1924..0f5ded8 100644
+--- a/node_modules/@npmcli/config/package.json
++++ b/node_modules/@npmcli/config/package.json
+@@ -37,7 +37,7 @@
+     "tap": "^16.3.8"
+   },
+   "dependencies": {
+-    "@npmcli/map-workspaces": "^6.0.0",
++    "@npmcli/map-workspaces": "^6.0.1",
+     "@npmcli/package-json": "^8.0.0",
+     "ci-info": "^4.0.0",
+     "ini": "^7.0.0",
+diff --git a/node_modules/@npmcli/map-workspaces/package.json b/node_modules/@npmcli/map-workspaces/package.json
+index f16e7f9..fc7d650 100644
+--- a/node_modules/@npmcli/map-workspaces/package.json
++++ b/node_modules/@npmcli/map-workspaces/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@npmcli/map-workspaces",
+-  "version": "6.0.0",
++  "version": "6.0.1",
+   "main": "lib/index.js",
+   "files": [
+     "bin/",
+@@ -44,18 +44,18 @@
+   },
+   "devDependencies": {
+     "@npmcli/eslint-config": "^7.0.0",
+-    "@npmcli/template-oss": "5.1.0",
++    "@npmcli/template-oss": "5.1.1",
+     "tap": "^16.0.1"
+   },
+   "dependencies": {
+     "@npmcli/name-from-folder": "^5.0.0",
+-    "@npmcli/package-json": "^8.0.0",
+-    "glob": "^13.0.0",
+-    "minimatch": "^10.0.3"
++    "@npmcli/package-json": "^8.0.1",
++    "glob": "^14.0.5",
++    "minimatch": "^11.0.2"
+   },
+   "templateOSS": {
+     "//@npmcli/template-oss": "This file is partially managed by @npmcli/template-oss. Edits may be overwritten.",
+-    "version": "5.1.0",
++    "version": "5.1.1",
+     "publish": "true"
+   }
+ }
+diff --git a/node_modules/@npmcli/package-json/package.json b/node_modules/@npmcli/package-json/package.json
+index 2dd41a3..6abcee0 100644
+--- a/node_modules/@npmcli/package-json/package.json
++++ b/node_modules/@npmcli/package-json/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@npmcli/package-json",
+-  "version": "8.0.0",
++  "version": "8.0.1",
+   "description": "Programmatic API to update package.json",
+   "keywords": [
+     "npm",
+@@ -30,7 +30,7 @@
+   },
+   "dependencies": {
+     "@npmcli/git": "^8.0.0",
+-    "glob": "^13.0.0",
++    "glob": "^14.0.3",
+     "hosted-git-info": "^10.1.1",
+     "json-parse-even-better-errors": "^6.0.0",
+     "proc-log": "^7.0.0",
+@@ -39,7 +39,7 @@
+   },
+   "devDependencies": {
+     "@npmcli/eslint-config": "^7.0.0",
+-    "@npmcli/template-oss": "5.1.0",
++    "@npmcli/template-oss": "5.1.1",
+     "tap": "^16.0.1"
+   },
+   "engines": {
+@@ -47,7 +47,7 @@
+   },
+   "templateOSS": {
+     "//@npmcli/template-oss": "This file is partially managed by @npmcli/template-oss. Edits may be overwritten.",
+-    "version": "5.1.0",
++    "version": "5.1.1",
+     "publish": "true",
+     "updateNpm": false
+   },
+diff --git a/package.json b/package.json
+index fc99567..0c98bb1 100644
+--- a/package.json
++++ b/package.json
+@@ -52,7 +52,7 @@
+     "@npmcli/config": "^11.2.1",
+     "@npmcli/fs": "^6.0.0",
+     "@npmcli/git": "^8.0.0",
+-    "@npmcli/map-workspaces": "^6.0.0",
++    "@npmcli/map-workspaces": "^6.0.1",
+     "@npmcli/metavuln-calculator": "^10.0.0",
+     "@npmcli/package-json": "^8.0.0",
+     "@npmcli/promise-spawn": "^10.0.1",
+-- 
+2.42.4
+
+
+From e20e476232367729898e023ae190970148942ee2 Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Wed, 2 Dec 2026 22:43:55 +0000
+Subject: [PATCH 05/14] deps: @npmcli/package-json@8.0.1
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 6e57733a-b3c1-4df3-aee7-3d3010798bf8
+---
+ node_modules/@npmcli/arborist/package.json | 2 +-
+ node_modules/@npmcli/config/package.json   | 2 +-
+ node_modules/libnpmexec/package.json       | 2 +-
+ node_modules/libnpmpublish/package.json    | 2 +-
+ package.json                               | 2 +-
+ 5 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/node_modules/@npmcli/arborist/package.json b/node_modules/@npmcli/arborist/package.json
+index 483270d..f306867 100644
+--- a/node_modules/@npmcli/arborist/package.json
++++ b/node_modules/@npmcli/arborist/package.json
+@@ -11,7 +11,7 @@
+     "@npmcli/metavuln-calculator": "^10.0.0",
+     "@npmcli/name-from-folder": "^5.0.0",
+     "@npmcli/node-gyp": "^6.0.0",
+-    "@npmcli/package-json": "^8.0.0",
++    "@npmcli/package-json": "^8.0.1",
+     "@npmcli/query": "^5.0.0",
+     "@npmcli/redact": "^5.0.0",
+     "@npmcli/run-script": "^11.0.0",
+diff --git a/node_modules/@npmcli/config/package.json b/node_modules/@npmcli/config/package.json
+index 0f5ded8..b28facb 100644
+--- a/node_modules/@npmcli/config/package.json
++++ b/node_modules/@npmcli/config/package.json
+@@ -38,7 +38,7 @@
+   },
+   "dependencies": {
+     "@npmcli/map-workspaces": "^6.0.1",
+-    "@npmcli/package-json": "^8.0.0",
++    "@npmcli/package-json": "^8.0.1",
+     "ci-info": "^4.0.0",
+     "ini": "^7.0.0",
+     "nopt": "^10.0.1",
+diff --git a/node_modules/libnpmexec/package.json b/node_modules/libnpmexec/package.json
+index 3e8bb37..96ee0a7 100644
+--- a/node_modules/libnpmexec/package.json
++++ b/node_modules/libnpmexec/package.json
+@@ -66,7 +66,7 @@
+   "dependencies": {
+     "@gar/promise-retry": "^1.0.0",
+     "@npmcli/arborist": "^10.0.5",
+-    "@npmcli/package-json": "^8.0.0",
++    "@npmcli/package-json": "^8.0.1",
+     "@npmcli/run-script": "^11.0.0",
+     "ci-info": "^4.0.0",
+     "npm-package-arg": "^14.0.0",
+diff --git a/node_modules/libnpmpublish/package.json b/node_modules/libnpmpublish/package.json
+index 27e7d1a..4513700 100644
+--- a/node_modules/libnpmpublish/package.json
++++ b/node_modules/libnpmpublish/package.json
+@@ -38,7 +38,7 @@
+   "bugs": "https://github.com/npm/cli/issues",
+   "homepage": "https://npmjs.com/package/libnpmpublish",
+   "dependencies": {
+-    "@npmcli/package-json": "^8.0.0",
++    "@npmcli/package-json": "^8.0.1",
+     "ci-info": "^4.0.0",
+     "npm-package-arg": "^14.0.0",
+     "npm-registry-fetch": "^20.0.1",
+diff --git a/package.json b/package.json
+index 0c98bb1..8ce9cd2 100644
+--- a/package.json
++++ b/package.json
+@@ -54,7 +54,7 @@
+     "@npmcli/git": "^8.0.0",
+     "@npmcli/map-workspaces": "^6.0.1",
+     "@npmcli/metavuln-calculator": "^10.0.0",
+-    "@npmcli/package-json": "^8.0.0",
++    "@npmcli/package-json": "^8.0.1",
+     "@npmcli/promise-spawn": "^10.0.1",
+     "@npmcli/redact": "^5.0.0",
+     "@npmcli/run-script": "^11.0.0",
+-- 
+2.42.4
+
+
+From 8998b75aa15d6b554d29e0d8addc6066de1bf6ca Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Wed, 2 Dec 2026 22:43:59 +0000
+Subject: [PATCH 06/14] deps: @npmcli/run-script@11.0.1
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 6e57733a-b3c1-4df3-aee7-3d3010798bf8
+---
+ node_modules/@npmcli/arborist/package.json   | 2 +-
+ node_modules/@npmcli/run-script/package.json | 8 ++++----
+ node_modules/libnpmexec/package.json         | 2 +-
+ node_modules/libnpmpack/package.json         | 2 +-
+ node_modules/libnpmversion/package.json      | 2 +-
+ package.json                                 | 2 +-
+ 6 files changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/node_modules/@npmcli/arborist/package.json b/node_modules/@npmcli/arborist/package.json
+index f306867..b52d141 100644
+--- a/node_modules/@npmcli/arborist/package.json
++++ b/node_modules/@npmcli/arborist/package.json
+@@ -14,7 +14,7 @@
+     "@npmcli/package-json": "^8.0.1",
+     "@npmcli/query": "^5.0.0",
+     "@npmcli/redact": "^5.0.0",
+-    "@npmcli/run-script": "^11.0.0",
++    "@npmcli/run-script": "^11.0.1",
+     "bin-links": "^7.0.0",
+     "cacache": "^21.0.1",
+     "common-ancestor-path": "^2.0.0",
+diff --git a/node_modules/@npmcli/run-script/package.json b/node_modules/@npmcli/run-script/package.json
+index 6dd815a..7cfaaec 100644
+--- a/node_modules/@npmcli/run-script/package.json
++++ b/node_modules/@npmcli/run-script/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@npmcli/run-script",
+-  "version": "11.0.0",
++  "version": "11.0.1",
+   "description": "Run a lifecycle script for a package (descendant of npm-lifecycle)",
+   "author": "GitHub Inc.",
+   "license": "ISC",
+@@ -16,13 +16,13 @@
+   },
+   "devDependencies": {
+     "@npmcli/eslint-config": "^7.0.0",
+-    "@npmcli/template-oss": "5.1.0",
++    "@npmcli/template-oss": "5.1.1",
+     "spawk": "^1.8.1",
+     "tap": "^16.0.1"
+   },
+   "dependencies": {
+     "@npmcli/node-gyp": "^6.0.0",
+-    "@npmcli/package-json": "^8.0.0",
++    "@npmcli/package-json": "^8.0.1",
+     "@npmcli/promise-spawn": "^10.0.0",
+     "node-gyp": "^13.0.0",
+     "proc-log": "^7.0.0"
+@@ -41,7 +41,7 @@
+   },
+   "templateOSS": {
+     "//@npmcli/template-oss": "This file is partially managed by @npmcli/template-oss. Edits may be overwritten.",
+-    "version": "5.1.0",
++    "version": "5.1.1",
+     "publish": "true",
+     "updateNpm": false
+   },
+diff --git a/node_modules/libnpmexec/package.json b/node_modules/libnpmexec/package.json
+index 96ee0a7..ef45bd1 100644
+--- a/node_modules/libnpmexec/package.json
++++ b/node_modules/libnpmexec/package.json
+@@ -67,7 +67,7 @@
+     "@gar/promise-retry": "^1.0.0",
+     "@npmcli/arborist": "^10.0.5",
+     "@npmcli/package-json": "^8.0.1",
+-    "@npmcli/run-script": "^11.0.0",
++    "@npmcli/run-script": "^11.0.1",
+     "ci-info": "^4.0.0",
+     "npm-package-arg": "^14.0.0",
+     "pacote": "^22.0.0",
+diff --git a/node_modules/libnpmpack/package.json b/node_modules/libnpmpack/package.json
+index 2c5452b..36de3b8 100644
+--- a/node_modules/libnpmpack/package.json
++++ b/node_modules/libnpmpack/package.json
+@@ -38,7 +38,7 @@
+   "homepage": "https://npmjs.com/package/libnpmpack",
+   "dependencies": {
+     "@npmcli/arborist": "^10.0.5",
+-    "@npmcli/run-script": "^11.0.0",
++    "@npmcli/run-script": "^11.0.1",
+     "npm-package-arg": "^14.0.0",
+     "pacote": "^22.0.0"
+   },
+diff --git a/node_modules/libnpmversion/package.json b/node_modules/libnpmversion/package.json
+index 8c1e1f1..5de8ce0 100644
+--- a/node_modules/libnpmversion/package.json
++++ b/node_modules/libnpmversion/package.json
+@@ -39,7 +39,7 @@
+   },
+   "dependencies": {
+     "@npmcli/git": "^8.0.0",
+-    "@npmcli/run-script": "^11.0.0",
++    "@npmcli/run-script": "^11.0.1",
+     "json-parse-even-better-errors": "^6.0.0",
+     "proc-log": "^7.0.0",
+     "semver": "^7.3.7"
+diff --git a/package.json b/package.json
+index 8ce9cd2..2f141b8 100644
+--- a/package.json
++++ b/package.json
+@@ -57,7 +57,7 @@
+     "@npmcli/package-json": "^8.0.1",
+     "@npmcli/promise-spawn": "^10.0.1",
+     "@npmcli/redact": "^5.0.0",
+-    "@npmcli/run-script": "^11.0.0",
++    "@npmcli/run-script": "^11.0.1",
+     "@sigstore/tuf": "^5.0.2",
+     "abbrev": "^5.0.0",
+     "archy": "~1.0.0",
+-- 
+2.42.4
+
+
+From 972e68ec89f06af27c806a731258076ab9d5c585 Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Wed, 2 Dec 2026 22:44:03 +0000
+Subject: [PATCH 07/14] deps: cacache@21.0.2
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 6e57733a-b3c1-4df3-aee7-3d3010798bf8
+---
+ node_modules/@npmcli/arborist/package.json | 2 +-
+ node_modules/cacache/package.json          | 8 ++++----
+ package.json                               | 2 +-
+ 3 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/node_modules/@npmcli/arborist/package.json b/node_modules/@npmcli/arborist/package.json
+index b52d141..bb80451 100644
+--- a/node_modules/@npmcli/arborist/package.json
++++ b/node_modules/@npmcli/arborist/package.json
+@@ -16,7 +16,7 @@
+     "@npmcli/redact": "^5.0.0",
+     "@npmcli/run-script": "^11.0.1",
+     "bin-links": "^7.0.0",
+-    "cacache": "^21.0.1",
++    "cacache": "^21.0.2",
+     "common-ancestor-path": "^2.0.0",
+     "diff": "^8.0.2",
+     "hosted-git-info": "^10.1.1",
+diff --git a/node_modules/cacache/package.json b/node_modules/cacache/package.json
+index 1dbd650..758f1e2 100644
+--- a/node_modules/cacache/package.json
++++ b/node_modules/cacache/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "cacache",
+-  "version": "21.0.1",
++  "version": "21.0.2",
+   "cache-version": {
+     "content": "2",
+     "index": "5"
+@@ -48,7 +48,7 @@
+   "dependencies": {
+     "@npmcli/fs": "^6.0.0",
+     "fs-minipass": "^3.0.0",
+-    "glob": "^13.0.0",
++    "glob": "^14.0.3",
+     "lru-cache": "^11.1.0",
+     "minipass": "^7.0.3",
+     "minipass-collect": "^2.0.1",
+@@ -59,7 +59,7 @@
+   },
+   "devDependencies": {
+     "@npmcli/eslint-config": "^7.0.0",
+-    "@npmcli/template-oss": "5.1.0",
++    "@npmcli/template-oss": "5.1.1",
+     "tap": "^16.0.0"
+   },
+   "engines": {
+@@ -68,7 +68,7 @@
+   "templateOSS": {
+     "//@npmcli/template-oss": "This file is partially managed by @npmcli/template-oss. Edits may be overwritten.",
+     "windowsCI": false,
+-    "version": "5.1.0",
++    "version": "5.1.1",
+     "publish": "true"
+   },
+   "author": "GitHub Inc.",
+diff --git a/package.json b/package.json
+index 2f141b8..9341b47 100644
+--- a/package.json
++++ b/package.json
+@@ -62,7 +62,7 @@
+     "abbrev": "^5.0.0",
+     "archy": "~1.0.0",
+     "bin-links": "^7.0.1",
+-    "cacache": "^21.0.1",
++    "cacache": "^21.0.2",
+     "chalk": "^5.6.2",
+     "ci-info": "^4.4.0",
+     "diff": "^8.0.2",
+-- 
+2.42.4
+
+
+From 357cf8a4343f584a61652876f41585ac35bd70a8 Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Wed, 2 Dec 2026 22:44:08 +0000
+Subject: [PATCH 08/14] deps: npm-registry-fetch@20.0.2
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 6e57733a-b3c1-4df3-aee7-3d3010798bf8
+---
+ node_modules/@npmcli/arborist/package.json   | 2 +-
+ node_modules/libnpmaccess/package.json       | 2 +-
+ node_modules/libnpmorg/package.json          | 2 +-
+ node_modules/libnpmpublish/package.json      | 2 +-
+ node_modules/libnpmsearch/package.json       | 2 +-
+ node_modules/libnpmteam/package.json         | 2 +-
+ node_modules/make-fetch-happen/package.json  | 8 ++++----
+ node_modules/npm-registry-fetch/package.json | 8 ++++----
+ package.json                                 | 2 +-
+ 9 files changed, 15 insertions(+), 15 deletions(-)
+
+diff --git a/node_modules/@npmcli/arborist/package.json b/node_modules/@npmcli/arborist/package.json
+index bb80451..36df452 100644
+--- a/node_modules/@npmcli/arborist/package.json
++++ b/node_modules/@npmcli/arborist/package.json
+@@ -27,7 +27,7 @@
+     "npm-install-checks": "^9.0.0",
+     "npm-package-arg": "^14.0.0",
+     "npm-pick-manifest": "^12.0.0",
+-    "npm-registry-fetch": "^20.0.1",
++    "npm-registry-fetch": "^20.0.2",
+     "pacote": "^22.0.0",
+     "parse-conflict-json": "^6.0.0",
+     "proc-log": "^7.0.0",
+diff --git a/node_modules/libnpmaccess/package.json b/node_modules/libnpmaccess/package.json
+index fcb3c77..84a84fd 100644
+--- a/node_modules/libnpmaccess/package.json
++++ b/node_modules/libnpmaccess/package.json
+@@ -30,7 +30,7 @@
+   "homepage": "https://npmjs.com/package/libnpmaccess",
+   "dependencies": {
+     "npm-package-arg": "^14.0.0",
+-    "npm-registry-fetch": "^20.0.1"
++    "npm-registry-fetch": "^20.0.2"
+   },
+   "engines": {
+     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+diff --git a/node_modules/libnpmorg/package.json b/node_modules/libnpmorg/package.json
+index 878b1cd..d857bfd 100644
+--- a/node_modules/libnpmorg/package.json
++++ b/node_modules/libnpmorg/package.json
+@@ -43,7 +43,7 @@
+   "homepage": "https://npmjs.com/package/libnpmorg",
+   "dependencies": {
+     "aproba": "^2.0.0",
+-    "npm-registry-fetch": "^20.0.1"
++    "npm-registry-fetch": "^20.0.2"
+   },
+   "engines": {
+     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+diff --git a/node_modules/libnpmpublish/package.json b/node_modules/libnpmpublish/package.json
+index 4513700..2f138a7 100644
+--- a/node_modules/libnpmpublish/package.json
++++ b/node_modules/libnpmpublish/package.json
+@@ -41,7 +41,7 @@
+     "@npmcli/package-json": "^8.0.1",
+     "ci-info": "^4.0.0",
+     "npm-package-arg": "^14.0.0",
+-    "npm-registry-fetch": "^20.0.1",
++    "npm-registry-fetch": "^20.0.2",
+     "proc-log": "^7.0.0",
+     "semver": "^7.3.7",
+     "sigstore": "^5.0.0",
+diff --git a/node_modules/libnpmsearch/package.json b/node_modules/libnpmsearch/package.json
+index 9785426..687a8de 100644
+--- a/node_modules/libnpmsearch/package.json
++++ b/node_modules/libnpmsearch/package.json
+@@ -39,7 +39,7 @@
+   "bugs": "https://github.com/npm/libnpmsearch/issues",
+   "homepage": "https://npmjs.com/package/libnpmsearch",
+   "dependencies": {
+-    "npm-registry-fetch": "^20.0.1"
++    "npm-registry-fetch": "^20.0.2"
+   },
+   "engines": {
+     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+diff --git a/node_modules/libnpmteam/package.json b/node_modules/libnpmteam/package.json
+index a2ff85c..2ec36f6 100644
+--- a/node_modules/libnpmteam/package.json
++++ b/node_modules/libnpmteam/package.json
+@@ -33,7 +33,7 @@
+   "homepage": "https://npmjs.com/package/libnpmteam",
+   "dependencies": {
+     "aproba": "^2.0.0",
+-    "npm-registry-fetch": "^20.0.1"
++    "npm-registry-fetch": "^20.0.2"
+   },
+   "engines": {
+     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+diff --git a/node_modules/make-fetch-happen/package.json b/node_modules/make-fetch-happen/package.json
+index 2bca3e4..a2aa496 100644
+--- a/node_modules/make-fetch-happen/package.json
++++ b/node_modules/make-fetch-happen/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "make-fetch-happen",
+-  "version": "16.0.1",
++  "version": "16.0.2",
+   "description": "Opinionated, caching, retrying fetch client",
+   "main": "lib/index.js",
+   "files": [
+@@ -36,7 +36,7 @@
+     "@gar/promise-retry": "^1.0.0",
+     "@npmcli/agent": "^5.0.0",
+     "@npmcli/redact": "^5.0.0",
+-    "cacache": "^21.0.0",
++    "cacache": "^21.0.2",
+     "http-cache-semantics": "^4.1.1",
+     "minipass": "^7.0.2",
+     "minipass-fetch": "^6.0.0",
+@@ -48,7 +48,7 @@
+   },
+   "devDependencies": {
+     "@npmcli/eslint-config": "^7.0.0",
+-    "@npmcli/template-oss": "5.1.0",
++    "@npmcli/template-oss": "5.1.1",
+     "nock": "^13.2.4",
+     "safe-buffer": "^5.2.1",
+     "standard-version": "^9.3.2",
+@@ -69,7 +69,7 @@
+   },
+   "templateOSS": {
+     "//@npmcli/template-oss": "This file is partially managed by @npmcli/template-oss. Edits may be overwritten.",
+-    "version": "5.1.0",
++    "version": "5.1.1",
+     "publish": "true"
+   }
+ }
+diff --git a/node_modules/npm-registry-fetch/package.json b/node_modules/npm-registry-fetch/package.json
+index 12fc0fc..6e9bdda 100644
+--- a/node_modules/npm-registry-fetch/package.json
++++ b/node_modules/npm-registry-fetch/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "npm-registry-fetch",
+-  "version": "20.0.1",
++  "version": "20.0.2",
+   "description": "Fetch-based http client for use with npm registry APIs",
+   "main": "lib",
+   "files": [
+@@ -33,7 +33,7 @@
+   "dependencies": {
+     "@npmcli/redact": "^5.0.0",
+     "jsonparse": "^1.3.1",
+-    "make-fetch-happen": "^16.0.0",
++    "make-fetch-happen": "^16.0.2",
+     "minipass": "^7.0.2",
+     "minipass-fetch": "^6.0.0",
+     "minizlib": "^3.0.1",
+@@ -42,7 +42,7 @@
+   },
+   "devDependencies": {
+     "@npmcli/eslint-config": "^7.0.0",
+-    "@npmcli/template-oss": "5.1.0",
++    "@npmcli/template-oss": "5.1.1",
+     "cacache": "^21.0.0",
+     "nock": "^13.2.4",
+     "require-inject": "^1.4.4",
+@@ -62,7 +62,7 @@
+   },
+   "templateOSS": {
+     "//@npmcli/template-oss": "This file is partially managed by @npmcli/template-oss. Edits may be overwritten.",
+-    "version": "5.1.0",
++    "version": "5.1.1",
+     "publish": "true"
+   }
+ }
+diff --git a/package.json b/package.json
+index 9341b47..243d6e9 100644
+--- a/package.json
++++ b/package.json
+@@ -97,7 +97,7 @@
+     "npm-package-arg": "^14.0.0",
+     "npm-pick-manifest": "^12.0.0",
+     "npm-profile": "^13.0.1",
+-    "npm-registry-fetch": "^20.0.1",
++    "npm-registry-fetch": "^20.0.2",
+     "npm-user-validate": "^5.0.0",
+     "p-map": "^7.0.4",
+     "pacote": "^22.0.1",
+-- 
+2.42.4
+
+
+From 36d5319c068f995cf7a52a6334361a1327bee4ff Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Wed, 2 Dec 2026 22:44:12 +0000
+Subject: [PATCH 09/14] deps: make-fetch-happen@16.0.2
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 6e57733a-b3c1-4df3-aee7-3d3010798bf8
+---
+ package.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/package.json b/package.json
+index 243d6e9..9cd4f57 100644
+--- a/package.json
++++ b/package.json
+@@ -85,7 +85,7 @@
+     "libnpmsearch": "^10.0.0",
+     "libnpmteam": "^9.0.0",
+     "libnpmversion": "^9.0.0",
+-    "make-fetch-happen": "^16.0.1",
++    "make-fetch-happen": "^16.0.2",
+     "minimatch": "^11.0.10",
+     "minipass": "^7.1.3",
+     "minipass-pipeline": "^1.2.4",
+-- 
+2.42.4
+
+
+From 6e8c90339c306e042ab9bf96f7d243982af8b50a Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Wed, 2 Dec 2026 22:44:16 +0000
+Subject: [PATCH 10/14] deps: npm-profile@13.0.2
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 6e57733a-b3c1-4df3-aee7-3d3010798bf8
+---
+ node_modules/npm-profile/package.json | 4 ++--
+ package.json                          | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/node_modules/npm-profile/package.json b/node_modules/npm-profile/package.json
+index 9b4e5a2..2a80998 100644
+--- a/node_modules/npm-profile/package.json
++++ b/node_modules/npm-profile/package.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "npm-profile",
+-  "version": "13.0.1",
++  "version": "13.0.2",
+   "description": "Library for updating an npmjs.com profile",
+   "keywords": [],
+   "author": "GitHub Inc.",
+   "license": "ISC",
+   "dependencies": {
+-    "npm-registry-fetch": "^20.0.0",
++    "npm-registry-fetch": "^20.0.2",
+     "proc-log": "^7.0.0"
+   },
+   "main": "./lib/index.js",
+diff --git a/package.json b/package.json
+index 9cd4f57..7f94cca 100644
+--- a/package.json
++++ b/package.json
+@@ -96,7 +96,7 @@
+     "npm-install-checks": "^9.0.0",
+     "npm-package-arg": "^14.0.0",
+     "npm-pick-manifest": "^12.0.0",
+-    "npm-profile": "^13.0.1",
++    "npm-profile": "^13.0.2",
+     "npm-registry-fetch": "^20.0.2",
+     "npm-user-validate": "^5.0.0",
+     "p-map": "^7.0.4",
+-- 
+2.42.4
+
+
+From 1c0e04e4d1f7edce4c287e83785360782ca0781a Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Wed, 2 Dec 2026 22:44:20 +0000
+Subject: [PATCH 11/14] deps: init-package-json@9.0.1
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 6e57733a-b3c1-4df3-aee7-3d3010798bf8
+---
+ node_modules/init-package-json/package.json | 8 ++++----
+ package.json                                | 2 +-
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/node_modules/init-package-json/package.json b/node_modules/init-package-json/package.json
+index 9bad73d..8877bb5 100644
+--- a/node_modules/init-package-json/package.json
++++ b/node_modules/init-package-json/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "init-package-json",
+-  "version": "9.0.0",
++  "version": "9.0.1",
+   "main": "lib/init-package-json.js",
+   "scripts": {
+     "test": "tap",
+@@ -20,7 +20,7 @@
+   "license": "ISC",
+   "description": "A node module to get your node module started",
+   "dependencies": {
+-    "@npmcli/package-json": "^8.0.0",
++    "@npmcli/package-json": "^8.0.1",
+     "npm-package-arg": "^14.0.0",
+     "promzard": "^4.0.0",
+     "read": "^6.0.0",
+@@ -30,7 +30,7 @@
+   "devDependencies": {
+     "@npmcli/config": "^10.0.0",
+     "@npmcli/eslint-config": "^7.0.0",
+-    "@npmcli/template-oss": "5.1.0",
++    "@npmcli/template-oss": "5.1.1",
+     "tap": "^16.0.1"
+   },
+   "engines": {
+@@ -60,7 +60,7 @@
+   ],
+   "templateOSS": {
+     "//@npmcli/template-oss": "This file is partially managed by @npmcli/template-oss. Edits may be overwritten.",
+-    "version": "5.1.0",
++    "version": "5.1.1",
+     "publish": true,
+     "updateNpm": false
+   }
+diff --git a/package.json b/package.json
+index 7f94cca..eb75d68 100644
+--- a/package.json
++++ b/package.json
+@@ -72,7 +72,7 @@
+     "graceful-fs": "^4.2.11",
+     "hosted-git-info": "^10.1.1",
+     "ini": "^7.0.0",
+-    "init-package-json": "^9.0.0",
++    "init-package-json": "^9.0.1",
+     "is-cidr": "^7.0.0",
+     "json-parse-even-better-errors": "^6.0.0",
+     "libnpmaccess": "^11.0.0",
+-- 
+2.42.4
+
+
+From 32b947e80a52af4076909bbd44a9e210961bbd62 Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Wed, 2 Dec 2026 22:44:25 +0000
+Subject: [PATCH 12/14] deps: pacote@22.0.2
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 6e57733a-b3c1-4df3-aee7-3d3010798bf8
+---
+ node_modules/@npmcli/arborist/package.json           |  2 +-
+ node_modules/libnpmdiff/package.json                 |  2 +-
+ node_modules/libnpmexec/package.json                 |  2 +-
+ node_modules/libnpmpack/package.json                 |  2 +-
+ .../node_modules/ignore-walk/package.json            | 10 +++++-----
+ node_modules/npm-packlist/package.json               |  6 +++---
+ node_modules/pacote/package.json                     | 12 ++++++------
+ package.json                                         |  2 +-
+ 8 files changed, 19 insertions(+), 19 deletions(-)
+
+diff --git a/node_modules/@npmcli/arborist/package.json b/node_modules/@npmcli/arborist/package.json
+index 36df452..9eb59a5 100644
+--- a/node_modules/@npmcli/arborist/package.json
++++ b/node_modules/@npmcli/arborist/package.json
+@@ -28,7 +28,7 @@
+     "npm-package-arg": "^14.0.0",
+     "npm-pick-manifest": "^12.0.0",
+     "npm-registry-fetch": "^20.0.2",
+-    "pacote": "^22.0.0",
++    "pacote": "^22.0.2",
+     "parse-conflict-json": "^6.0.0",
+     "proc-log": "^7.0.0",
+     "proggy": "^4.0.0",
+diff --git a/node_modules/libnpmdiff/package.json b/node_modules/libnpmdiff/package.json
+index e8d9919..ddeb88c 100644
+--- a/node_modules/libnpmdiff/package.json
++++ b/node_modules/libnpmdiff/package.json
+@@ -53,7 +53,7 @@
+     "diff": "^8.0.2",
+     "minimatch": "^11.0.10",
+     "npm-package-arg": "^14.0.0",
+-    "pacote": "^22.0.0",
++    "pacote": "^22.0.2",
+     "tar": "^7.5.1"
+   },
+   "templateOSS": {
+diff --git a/node_modules/libnpmexec/package.json b/node_modules/libnpmexec/package.json
+index ef45bd1..a871dbf 100644
+--- a/node_modules/libnpmexec/package.json
++++ b/node_modules/libnpmexec/package.json
+@@ -70,7 +70,7 @@
+     "@npmcli/run-script": "^11.0.1",
+     "ci-info": "^4.0.0",
+     "npm-package-arg": "^14.0.0",
+-    "pacote": "^22.0.0",
++    "pacote": "^22.0.2",
+     "proc-log": "^7.0.0",
+     "read": "^6.0.0",
+     "semver": "^7.3.7",
+diff --git a/node_modules/libnpmpack/package.json b/node_modules/libnpmpack/package.json
+index 36de3b8..3b8e788 100644
+--- a/node_modules/libnpmpack/package.json
++++ b/node_modules/libnpmpack/package.json
+@@ -40,7 +40,7 @@
+     "@npmcli/arborist": "^10.0.5",
+     "@npmcli/run-script": "^11.0.1",
+     "npm-package-arg": "^14.0.0",
+-    "pacote": "^22.0.0"
++    "pacote": "^22.0.2"
+   },
+   "engines": {
+     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+diff --git a/node_modules/npm-packlist/node_modules/ignore-walk/package.json b/node_modules/npm-packlist/node_modules/ignore-walk/package.json
+index 0b11aa5..aa1ebad 100644
+--- a/node_modules/npm-packlist/node_modules/ignore-walk/package.json
++++ b/node_modules/npm-packlist/node_modules/ignore-walk/package.json
+@@ -1,11 +1,11 @@
+ {
+   "name": "ignore-walk",
+-  "version": "9.0.0",
++  "version": "9.0.1",
+   "description": "Nested/recursive `.gitignore`/`.npmignore` parsing and filtering.",
+   "main": "lib/index.js",
+   "devDependencies": {
+-    "@npmcli/eslint-config": "^5.0.0",
+-    "@npmcli/template-oss": "5.0.0",
++    "@npmcli/eslint-config": "^7.0.0",
++    "@npmcli/template-oss": "5.1.1",
+     "mutate-fs": "^2.1.1",
+     "tap": "^16.0.1"
+   },
+@@ -39,7 +39,7 @@
+     "lib/"
+   ],
+   "dependencies": {
+-    "minimatch": "^10.0.3"
++    "minimatch": "^11.0.2"
+   },
+   "tap": {
+     "test-env": "LC_ALL=sk",
+@@ -57,7 +57,7 @@
+   },
+   "templateOSS": {
+     "//@npmcli/template-oss": "This file is partially managed by @npmcli/template-oss. Edits may be overwritten.",
+-    "version": "5.0.0",
++    "version": "5.1.1",
+     "content": "scripts/template-oss",
+     "publish": "true"
+   }
+diff --git a/node_modules/npm-packlist/package.json b/node_modules/npm-packlist/package.json
+index ae5c4fc..0025ff1 100644
+--- a/node_modules/npm-packlist/package.json
++++ b/node_modules/npm-packlist/package.json
+@@ -1,14 +1,14 @@
+ {
+   "name": "npm-packlist",
+-  "version": "11.3.0",
++  "version": "11.3.2",
+   "description": "Get a list of the files to add from a folder into an npm package",
+   "directories": {
+     "test": "test"
+   },
+   "main": "lib/index.js",
+   "dependencies": {
+-    "glob": "^13.0.6",
+-    "ignore-walk": "^9.0.0",
++    "glob": "^14.0.3",
++    "ignore-walk": "^9.0.1",
+     "proc-log": "^7.0.0"
+   },
+   "author": "GitHub Inc.",
+diff --git a/node_modules/pacote/package.json b/node_modules/pacote/package.json
+index 4433936..f8850dc 100644
+--- a/node_modules/pacote/package.json
++++ b/node_modules/pacote/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "pacote",
+-  "version": "22.0.1",
++  "version": "22.0.2",
+   "description": "JavaScript package downloader",
+   "author": "GitHub Inc.",
+   "bin": {
+@@ -49,16 +49,16 @@
+     "@gar/promise-retry": "^1.0.0",
+     "@npmcli/git": "^8.0.0",
+     "@npmcli/installed-package-contents": "^5.0.0",
+-    "@npmcli/package-json": "^8.0.0",
++    "@npmcli/package-json": "^8.0.1",
+     "@npmcli/promise-spawn": "^10.0.0",
+-    "@npmcli/run-script": "^11.0.0",
+-    "cacache": "^21.0.1",
++    "@npmcli/run-script": "^11.0.1",
++    "cacache": "^21.0.2",
+     "fs-minipass": "^3.0.0",
+     "minipass": "^7.0.2",
+     "npm-package-arg": "^14.0.0",
+-    "npm-packlist": "^11.2.0",
++    "npm-packlist": "^11.3.2",
+     "npm-pick-manifest": "^12.0.0",
+-    "npm-registry-fetch": "^20.0.1",
++    "npm-registry-fetch": "^20.0.2",
+     "proc-log": "^7.0.0",
+     "sigstore": "^5.0.0",
+     "ssri": "^14.0.0",
+diff --git a/package.json b/package.json
+index eb75d68..a2fd96c 100644
+--- a/package.json
++++ b/package.json
+@@ -100,7 +100,7 @@
+     "npm-registry-fetch": "^20.0.2",
+     "npm-user-validate": "^5.0.0",
+     "p-map": "^7.0.4",
+-    "pacote": "^22.0.1",
++    "pacote": "^22.0.2",
+     "parse-conflict-json": "^6.0.0",
+     "proc-log": "^7.0.0",
+     "qrcode-terminal": "^0.12.0",
+-- 
+2.42.4
+
+
+From 9ab199e16de82064cd3c18673823498f37df4964 Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Wed, 2 Dec 2026 22:44:28 +0000
+Subject: [PATCH 13/14] deps: @npmcli/metavuln-calculator@10.0.1
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 6e57733a-b3c1-4df3-aee7-3d3010798bf8
+---
+ node_modules/@npmcli/arborist/package.json            |  2 +-
+ node_modules/@npmcli/metavuln-calculator/package.json | 10 +++++-----
+ package.json                                          |  2 +-
+ 3 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/node_modules/@npmcli/arborist/package.json b/node_modules/@npmcli/arborist/package.json
+index 9eb59a5..3c5e093 100644
+--- a/node_modules/@npmcli/arborist/package.json
++++ b/node_modules/@npmcli/arborist/package.json
+@@ -8,7 +8,7 @@
+     "@npmcli/fs": "^6.0.0",
+     "@npmcli/installed-package-contents": "^5.0.0",
+     "@npmcli/map-workspaces": "^6.0.1",
+-    "@npmcli/metavuln-calculator": "^10.0.0",
++    "@npmcli/metavuln-calculator": "^10.0.1",
+     "@npmcli/name-from-folder": "^5.0.0",
+     "@npmcli/node-gyp": "^6.0.0",
+     "@npmcli/package-json": "^8.0.1",
+diff --git a/node_modules/@npmcli/metavuln-calculator/package.json b/node_modules/@npmcli/metavuln-calculator/package.json
+index 23f539f..1f3476e 100644
+--- a/node_modules/@npmcli/metavuln-calculator/package.json
++++ b/node_modules/@npmcli/metavuln-calculator/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@npmcli/metavuln-calculator",
+-  "version": "10.0.0",
++  "version": "10.0.1",
+   "main": "lib/index.js",
+   "files": [
+     "bin/",
+@@ -34,14 +34,14 @@
+   },
+   "devDependencies": {
+     "@npmcli/eslint-config": "^7.0.0",
+-    "@npmcli/template-oss": "5.1.0",
++    "@npmcli/template-oss": "5.1.1",
+     "require-inject": "^1.4.4",
+     "tap": "^16.0.1"
+   },
+   "dependencies": {
+-    "cacache": "^21.0.1",
++    "cacache": "^21.0.2",
+     "json-parse-even-better-errors": "^6.0.0",
+-    "pacote": "^22.0.0",
++    "pacote": "^22.0.2",
+     "proc-log": "^7.0.0",
+     "semver": "^7.3.5"
+   },
+@@ -50,7 +50,7 @@
+   },
+   "templateOSS": {
+     "//@npmcli/template-oss": "This file is partially managed by @npmcli/template-oss. Edits may be overwritten.",
+-    "version": "5.1.0",
++    "version": "5.1.1",
+     "publish": "true"
+   }
+ }
+diff --git a/package.json b/package.json
+index a2fd96c..bc02be6 100644
+--- a/package.json
++++ b/package.json
+@@ -53,7 +53,7 @@
+     "@npmcli/fs": "^6.0.0",
+     "@npmcli/git": "^8.0.0",
+     "@npmcli/map-workspaces": "^6.0.1",
+-    "@npmcli/metavuln-calculator": "^10.0.0",
++    "@npmcli/metavuln-calculator": "^10.0.1",
+     "@npmcli/package-json": "^8.0.1",
+     "@npmcli/promise-spawn": "^10.0.1",
+     "@npmcli/redact": "^5.0.0",
+-- 
+2.42.4
+
+
+From 81133fe443c202d01256775aaf9b47e6df66c290 Mon Sep 17 00:00:00 2001
+From: Jeff Kluge <jeffkl@microsoft.com>
+Date: Wed, 2 Dec 2026 22:44:32 +0000
+Subject: [PATCH 14/14] deps: @sigstore/sign@5.1.1
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+Copilot-Session: 6e57733a-b3c1-4df3-aee7-3d3010798bf8
+---
+ node_modules/@sigstore/bundle/package.json |  4 ++--
+ node_modules/@sigstore/sign/package.json   | 10 +++++-----
+ 2 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/node_modules/@sigstore/bundle/package.json b/node_modules/@sigstore/bundle/package.json
+index cb7650a..c4b8026 100644
+--- a/node_modules/@sigstore/bundle/package.json
++++ b/node_modules/@sigstore/bundle/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@sigstore/bundle",
+-  "version": "5.0.0",
++  "version": "5.0.1",
+   "description": "Sigstore bundle type",
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+@@ -27,7 +27,7 @@
+     "provenance": true
+   },
+   "dependencies": {
+-    "@sigstore/protobuf-specs": "^0.5.0"
++    "@sigstore/protobuf-specs": "^0.5.2"
+   },
+   "engines": {
+     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+diff --git a/node_modules/@sigstore/sign/package.json b/node_modules/@sigstore/sign/package.json
+index 353f2e9..9dccd54 100644
+--- a/node_modules/@sigstore/sign/package.json
++++ b/node_modules/@sigstore/sign/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@sigstore/sign",
+-  "version": "5.0.0",
++  "version": "5.1.1",
+   "description": "Sigstore signing library",
+   "main": "dist/index.js",
+   "types": "dist/index.d.ts",
+@@ -27,16 +27,16 @@
+   },
+   "devDependencies": {
+     "@sigstore/jest": "^0.0.0",
+-    "@sigstore/mock": "^0.13.0",
++    "@sigstore/mock": "^0.13.1",
+     "@sigstore/rekor-types": "^5.0.0",
+     "@types/make-fetch-happen": "^10.0.4"
+   },
+   "dependencies": {
+     "@gar/promise-retry": "^1.0.2",
+-    "@sigstore/bundle": "^5.0.0",
++    "@sigstore/bundle": "^5.0.1",
+     "@sigstore/core": "^4.0.0",
+-    "@sigstore/protobuf-specs": "^0.5.0",
+-    "make-fetch-happen": "^16.0.0",
++    "@sigstore/protobuf-specs": "^0.5.2",
++    "make-fetch-happen": "^16.0.2",
+     "proc-log": "^7.0.0"
+   },
+   "engines": {
+-- 
+2.42.4
+
