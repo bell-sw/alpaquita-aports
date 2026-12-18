@@ -1,5 +1,5 @@
 pkgname=nodejs26
-pkgver=26.13.1
+pkgver=26.15.0
 pkgrel=0
 pkgdesc="JavaScript runtime built on V8 engine (v26)"
 url="https://nodejs.org/"
@@ -30,9 +30,7 @@ subpackages="
 	$pkgname-doc
 	"
 provides="nodejs"
-source="https://nodejs.org/dist/v$pkgver/node-v$pkgver.tar.xz
-	nodejs.pc.in
-
+source="https://nodejs.org/dist/v$pkgver/node-v$pkgver.tar.gz
 	elf.patch
 	google-sucks.patch
 	riscv-trap-handler.patch
@@ -46,7 +44,7 @@ source="https://nodejs.org/dist/v$pkgver/node-v$pkgver.tar.xz
 	revert-drop-power8-support-part-1.patch
 	revert-drop-power8-support-part-2.patch
 	v8-maglev-ir-riscv.patch
-	v8-temporal-baked-zoneinfo64.patch
+	nodejs.pc.in
 	"
 builddir="$srcdir/node-v$pkgver"
 
@@ -55,6 +53,24 @@ s390x) makedepends="$makedepends icu" ;;
 esac
 
 # secfixes:
+#   26.15.0-r0:
+#     - CVE-2026-143941
+#     - CVE-2026-143942
+#     - CVE-2026-143943
+#     - CVE-2026-143948
+#     - CVE-2026-143884
+#     - CVE-2026-143936
+#     - CVE-2026-143937
+#     - CVE-2026-143938
+#     - CVE-2026-143940
+#     - CVE-2026-143946
+#     - CVE-2026-143947
+#     - CVE-2026-143949
+#     - CVE-2026-144275
+#     - CVE-2026-144276
+#     - CVE-2026-144277
+#     - CVE-2026-144283
+#     - CVE-2026-123873
 #   26.13.1-r0:
 #     - CVE-2026-123828
 #     - CVE-2026-123829
@@ -197,8 +213,7 @@ doc() {
 }
 
 sha512sums="
-149fd201f1b99c67484daacdb2f6b0dbfc742c9f71f120b5b7160b389b04d6e0b1c17b228c5e27dd0194bc42076fb16909756d021ab0eb0054dacba1a589131a  node-v26.13.1.tar.xz
-f908fa93f6194ec4f6c5e9d76ed7c918721c7f5d46afcc12de1f84683c185401a27a174b7a7c6a76085a4d0826f964e7088bf5596d4e6901a15bf751846299a6  nodejs.pc.in
+8a23475fb0ddb946c2083aa4237ebd9ae006de0d793608496be21f06b97e78a7656aa7653ae6ca327e2b471d5ed9782dfa21c8a4f4540ea9bdf9981adbe6d728  node-v26.15.0.tar.gz
 185083993f76a9baa2f88dc06279b3be7577d66ca94b1b898b81297256355033520f9b721ba21efc9e4fb3f55c655c5278c2174fd67d6d4d521431b01fd3eee2  elf.patch
 fc795e2e61d266d286350ec3e2f7df2e3a874df60325ad11af319c376fc35a71d2c21821171ac6f02c9c9b099c1de346c7447d791b28ea16b1db2ed53c7708db  google-sucks.patch
 aee447854f4055e68104fcf5bd4c05f7c2a607961cb0735afdd3d356c96a9568ff2f6dd5aac46428524b005151a16f479f9cce342503b7bc1c5855b02972cc2d  riscv-trap-handler.patch
@@ -212,5 +227,5 @@ c41118cae1f2d0e1ad405e6220b8722b46de2a02641722109d30286a886be39b7d3529c61b04ef42
 254aa1c3c748c1a685568702deb94aa7c7240d65284dcf5248d0ea3818b6a3a527df5fc841e5f05bcb863a12417492b8b4c16b9a3860a1e3a9388ea392c2d7e0  revert-drop-power8-support-part-1.patch
 e51d3a074184c543e19e91412694f4497eb6b2ff92cdc088526e5be520ef1b1b20d57e9829343a51a850b7f217fddd29e913479945995f3fa188f471dc1b837e  revert-drop-power8-support-part-2.patch
 64d27443aea29f2d7a7588e31e1d2721c918f7c55281da7cd0501e92aec17720622f92a4c5921874c115cd9effe5d50fef9c744fb7f10cd251bbed19537bf348  v8-maglev-ir-riscv.patch
-e5275f80c679dedbbf9befaf2c8e1ccd7aa6fea1088b7557c187c42299c5325cedd37869a18c05564fbea691fb451219bbe04d406630964f8108cbb1d59b72ad  v8-temporal-baked-zoneinfo64.patch
+f908fa93f6194ec4f6c5e9d76ed7c918721c7f5d46afcc12de1f84683c185401a27a174b7a7c6a76085a4d0826f964e7088bf5596d4e6901a15bf751846299a6  nodejs.pc.in
 "
