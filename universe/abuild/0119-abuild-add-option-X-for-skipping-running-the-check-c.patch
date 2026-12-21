@@ -38,22 +38,23 @@ index 4e575e1..820b784 100644
  
  		Commands:
  		  build       Compile package in \$builddir
-@@ -3053,8 +3054,8 @@ usage() {
+@@ -3077,9 +3077,9 @@ usage() {
  }
  
  APKBUILD="${APKBUILD:-./APKBUILD}"
 -unset color_opt force forceroot install_deps keep keep_build nodeps quiet verbose
--while getopts ":AcC:dD:fFhkKmnP:qrs:vV" opt; do
 +unset color_opt force forceroot install_deps keep keep_build nodeps quiet verbose skip_check
+ # Keep in sync with -C handling!
+-while getopts ":AcC:dD:fFhkKmnP:qrs:vV" opt; do
 +while getopts ":AcC:dD:fFhkKmnP:qrs:vVX" opt; do
  	case $opt in
  		'A') echo "$CARCH"; exit 0;;
  		'c') enable_colors
-@@ -3076,6 +3077,7 @@ while getopts ":AcC:dD:fFhkKmnP:qrs:vV" opt; do
+@@ -3101,6 +3101,7 @@ while getopts ":AcC:dD:fFhkKmnP:qrs:vVX" opt; do
  		's') SRCDEST=$OPTARG;;
  		'v') verbose="-v"; set -x;;
  		'V') echo "$program $program_version"; exit 0;;
 +		'X') skip_check="-X";;
- 		'?') error "Unrecognized option: $OPTARG"; usage >&2; exit 1;;
+ 		*) error "Unrecognized option: $OPTARG"; usage >&2; exit 1;;
  	esac
  done
