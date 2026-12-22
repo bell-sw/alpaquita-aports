@@ -1,6 +1,6 @@
 pkgname=libical
 pkgver=3.0.20
-pkgrel=0
+pkgrel=1
 pkgdesc="Reference implementation of the iCalendar format"
 url="https://libical.github.io/libical/"
 arch="all"
@@ -9,7 +9,16 @@ depends_dev="libxml2-dev gobject-introspection-dev"
 makedepends="perl cmake vala glib-dev icu-dev samurai $depends_dev"
 checkdepends="tzdata py3-gobject3"
 subpackages="$pkgname-dev"
-source="https://github.com/libical/libical/releases/download/v$pkgver/libical-$pkgver.tar.gz"
+source="https://github.com/libical/libical/releases/download/v$pkgver/libical-$pkgver.tar.gz
+
+	0100-CVE-2026-111269.patch
+	0101-CVE-2026-136199.patch
+	"
+
+# secfixes:
+#   3.0.20-r1:
+#     - CVE-2026-111269
+#     - CVE-2026-136199
 
 build() {
 	cmake -B build -G Ninja \
@@ -34,4 +43,6 @@ package() {
 
 sha512sums="
 2506320240ba0e4287b6ef1b90b653eacd51105d392b91f8c772f3b0745fecbf55eecfe81f89413cc56106b71ccca780754df31f5190ffce6c372126e27bf1da  libical-3.0.20.tar.gz
+7cea6a6cba194490d84e80426df95f5c3f943158abcb0309b9ba876d9349de5827584e96295fa905451bf4a340fbc067e7443179db7a94cc079b40ea9677d322  0100-CVE-2026-111269.patch
+9121a39b8f588005e8c990f6e03325aa7eedfef301557c671661a89e3f12d950fb5da6a9877eb2262cae9b32634be226a4402d997b6d82dd238c349abdd79ae1  0101-CVE-2026-136199.patch
 "
