@@ -1,0 +1,34 @@
+From ddb0e885dc30356f53c710179c079301a238c57f Mon Sep 17 00:00:00 2001
+From: Akihiro Suda <akihiro.suda.cz@hco.ntt.co.jp>
+Date: Wed, 9 Sep 2026 05:19:08 +0900
+Subject: [PATCH] pkg/port/portutil: fix `go vet`
+
+`go vet` was failing with Go 1.26
+
+```
+pkg/port/portutil/portutil.go:136:42: fmt.Errorf format %q has arg spec.ParentPort of wrong type int
+pkg/port/portutil/portutil.go:139:41: fmt.Errorf format %q has arg spec.ChildPort of wrong type int
+```
+
+Signed-off-by: Akihiro Suda <akihiro.suda.cz@hco.ntt.co.jp>
+---
+ pkg/port/portutil/portutil.go | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/pkg/port/portutil/portutil.go b/pkg/port/portutil/portutil.go
+index da5804c5..4a6adf3d 100644
+--- a/pkg/port/portutil/portutil.go
++++ b/pkg/port/portutil/portutil.go
+@@ -133,10 +133,10 @@ func ValidatePortSpec(spec port.Spec, existingPorts map[int]*port.Status) error
+ 		}
+ 	}
+ 	if spec.ParentPort <= 0 || spec.ParentPort > 65535 {
+-		return fmt.Errorf("invalid ParentPort: %q", spec.ParentPort)
++		return fmt.Errorf("invalid ParentPort: %d", spec.ParentPort)
+ 	}
+ 	if spec.ChildPort <= 0 || spec.ChildPort > 65535 {
+-		return fmt.Errorf("invalid ChildPort: %q", spec.ChildPort)
++		return fmt.Errorf("invalid ChildPort: %d", spec.ChildPort)
+ 	}
+ 	for id, p := range existingPorts {
+ 		sp := p.Spec

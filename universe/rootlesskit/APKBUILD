@@ -1,6 +1,6 @@
 pkgname=rootlesskit
 pkgver=3.1.0
-pkgrel=4
+pkgrel=5
 pkgdesc="Linux-native fake root for implementing rootless containers"
 url="https://github.com/rootless-containers/rootlesskit"
 arch="all"
@@ -13,11 +13,19 @@ subpackages="
 	"
 source="$pkgname-$pkgver.tar.gz::https://github.com/rootless-containers/rootlesskit/archive/refs/tags/v$pkgver.tar.gz
 
+	0100-pkg-port-portutil-fix-go-vet.patch
 	9999-go-mod.patch
 	"
 options="net" # fetch dependencies
 
 # secfixes:
+#   3.1.0-r5:
+#     - CVE-2026-39821
+#     - CVE-2026-78659
+#     - CVE-2026-78660
+#     - CVE-2026-78663
+#     - CVE-2026-78669
+#     - CVE-2026-97032
 #   3.0.2-r1:
 #     - CVE-2026-46600
 
@@ -47,5 +55,6 @@ _docker_proxy() {
 
 sha512sums="
 0d73aadf6d643f349b3bc26c10d04cfc8fed1ff58cec6efacd7894dbae0b8792c9f2d33dba3f94a0aecd8dc2725a2e1fc3188187cc05b1bd3d5c3eee8fa96820  rootlesskit-3.1.0.tar.gz
-6bd0e65a1d722f3ead099cacb2d97b6483d41d313b3e0a05a5d2d1f8fc25eead1515a405e6a24f4c5153d4ddcd6dba046e02279efc88813dc3766769ebdf4dd0  9999-go-mod.patch
+0390dbe83b4e5b87254aa4c7cd03e296332c58d6e48d4ed1a841d51eab619ae8eaddcbb0ee313b53a5c9c5039cb67af159da6614d5a6fea5e2e017e57778be66  0100-pkg-port-portutil-fix-go-vet.patch
+94c17baa4d74381524c6332f4237f4e1562c79df60e0ba9b91c4676645a8643449197e44b4c51d620064ad2d664ade5e74f8b6e65dd9c9ee5c6b72a9013a4bab  9999-go-mod.patch
 "
