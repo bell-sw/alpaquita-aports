@@ -1,6 +1,6 @@
 pkgname=cilium-cli
 pkgver=0.19.7
-pkgrel=3
+pkgrel=4
 pkgdesc="CLI to install, manage and troubleshoot Kubernetes clusters running Cilium"
 url="https://cilium.io/"
 arch="all"
@@ -11,14 +11,28 @@ subpackages="
 	$pkgname-fish-completion
 	$pkgname-zsh-completion
 	"
-source="$pkgname-$pkgver.tar.gz::https://github.com/cilium/cilium-cli/archive/refs/tags/v$pkgver.tar.gz"
+source="$pkgname-$pkgver.tar.gz::https://github.com/cilium/cilium-cli/archive/refs/tags/v$pkgver.tar.gz
+
+	9999-go-mod.patch
+	"
 # Test files are not provided by the cilium-cli repository, see also:
 # https://github.com/cilium/design-cfps/pull/9
-options="!check"
+options="!check net"
 
 # secfixes:
+#   0.19.7-r4:
+#     - CVE-2026-78659
+#     - CVE-2026-78660
+#     - CVE-2026-78663
+#     - CVE-2026-78669
+#     - CVE-2026-97032
 #   0.19.0-r17:
 #     - CVE-2026-46600
+
+prepare() {
+	default_prepare
+	go mod vendor
+}
 
 build() {
 	go build -v \
@@ -43,4 +57,5 @@ package() {
 
 sha512sums="
 55fcde2c8fb63e3ae521260be38b5d93c20b179e3cfbd61ca3290e4ab7783073e80d62c2a4b5b42a296ede828fe4a356ec3871172d515367eb544461e7e46d61  cilium-cli-0.19.7.tar.gz
+268500e3ce3bd2b999846c2754e0f25474a34313b5172c6439f5640062e51535541b1b7b31e82bafae3698fd3221db111e38c48d10be82cdf5586f50e55d01ea  9999-go-mod.patch
 "
