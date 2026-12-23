@@ -1,6 +1,6 @@
 pkgname=cni-plugins
 pkgver=1.10.0
-pkgrel=0
+pkgrel=1
 pkgdesc="Some standard networking plugins, maintained by the CNI team"
 options="!check net"
 url="https://www.cni.dev/"
@@ -8,8 +8,19 @@ arch="all"
 license="Apache-2.0"
 makedepends="go linux-headers"
 subpackages="$pkgname-doc"
-source="$pkgname-$pkgver.tar.gz::https://github.com/containernetworking/plugins/archive/v$pkgver.tar.gz"
+source="$pkgname-$pkgver.tar.gz::https://github.com/containernetworking/plugins/archive/v$pkgver.tar.gz
+
+	9999-go-mod.patch
+	"
 builddir="$srcdir/plugins-$pkgver"
+
+# secfixes:
+#   1.10.0-r1:
+#     - CVE-2026-78659
+#     - CVE-2026-78660
+#     - CVE-2026-78663
+#     - CVE-2026-78669
+#     - CVE-2026-97032
 
 build() {
 	sh ./build_linux.sh -ldflags "-X github.com/containernetworking/plugins/pkg/utils/buildversion.BuildVersion=v$pkgver"
@@ -22,4 +33,5 @@ package() {
 
 sha512sums="
 4bb740af43b40a233b030212f5a04a61ffa5a649c55d76b4e25ab063e10b4ca888e4c5938ea39dc13cf3cf474fe0a49074e1372aa8b962ce5207e8629eff6bde  cni-plugins-1.10.0.tar.gz
+b747eecad24c92599641c7d329ac6ac77032f2add73c40cb759ce431d2b25239f1004574c0427614497fbbf6a98bc94c61e6853c52b28d92e4447519df20a1a5  9999-go-mod.patch
 "
