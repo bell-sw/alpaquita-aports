@@ -8,14 +8,9 @@ Subject: [PATCH] Replace systemctl commands with rc-service commands
  google_guest_agent/oslogin.go              | 41 +++++++++++-----------
  2 files changed, 22 insertions(+), 21 deletions(-)
 
-diff --git a/google_guest_agent/non_windows_accounts.go b/google_guest_agent/non_windows_accounts.go
-index cc373b1..4eac658 100644
 --- a/google_guest_agent/non_windows_accounts.go
 +++ b/google_guest_agent/non_windows_accounts.go
-@@ -187,13 +187,13 @@ func (a *accountsMgr) Set(ctx context.Context) error {
- 
- 	// Start SSHD if not started. We do this in agent instead of adding a
- 	// Wants= directive, and here instead of instance setup, so that this
+@@ -193,7 +193,7 @@
  	// can be disabled by the instance configs file.
  	for _, svc := range []string{"ssh", "sshd"} {
  		// Ignore output, it's just a best effort.
@@ -24,17 +19,9 @@ index cc373b1..4eac658 100644
  	}
  
  	return nil
- }
- 
- var badSSHKeys []string
-diff --git a/google_guest_agent/oslogin.go b/google_guest_agent/oslogin.go
-index 106203d..af5f63c 100644
 --- a/google_guest_agent/oslogin.go
 +++ b/google_guest_agent/oslogin.go
-@@ -158,21 +158,21 @@ func (o *osloginMgr) Set(ctx context.Context) error {
- 		logger.Errorf("Error updating group.conf: %v.", err)
- 	}
- 
+@@ -253,7 +253,7 @@
  	for _, svc := range []string{"nscd", "unscd", "systemd-logind", "cron", "crond"} {
  		// These services should be restarted if running
  		logger.Debugf("systemctl try-restart %s, if it exists", svc)
@@ -43,7 +30,7 @@ index 106203d..af5f63c 100644
  			logger.Errorf("Error restarting service: %v.", err)
  		}
  	}
- 
+@@ -261,7 +261,7 @@
  	// SSH should be started if not running, reloaded otherwise.
  	for _, svc := range []string{"ssh", "sshd"} {
  		logger.Debugf("systemctl reload-or-restart %s, if it exists", svc)
@@ -52,13 +39,7 @@ index 106203d..af5f63c 100644
  			logger.Errorf("Error reloading service: %v.", err)
  		}
  	}
- 
- 	now := fmt.Sprintf("%d", time.Now().Unix())
- 	mdsClient.WriteGuestAttributes(ctx, "guest-agent/sshable", now)
-@@ -475,37 +475,38 @@ func createOSLoginSudoersFile() error {
- 		return err
- 	}
- 	fmt.Fprintf(sudoFile, "#includedir /var/google-sudoers.d\n")
+@@ -706,34 +706,35 @@
  	return sudoFile.Close()
  }
  
@@ -112,6 +93,3 @@ index 106203d..af5f63c 100644
 +	res := run.WithOutput(ctx, "rc-service", "-e", servicename)
 +	return res.ExitCode == 0
  }
--- 
-2.48.1
-
