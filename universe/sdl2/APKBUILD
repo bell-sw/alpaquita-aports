@@ -1,6 +1,6 @@
 pkgname=sdl2
 pkgver=2.32.10
-pkgrel=0
+pkgrel=1
 pkgdesc="development library designed to provide low level access to audio, keyboard, mouse, joystick and graphics"
 url="https://www.libsdl.org"
 arch="all"
@@ -10,7 +10,6 @@ makedepends="
 	alsa-lib-dev
 	cmake
 	eudev-dev
-	jack-dev
 	libdecor-dev
 	libsamplerate-dev
 	libx11-dev
@@ -22,8 +21,6 @@ makedepends="
 	libxrender-dev
 	libxscrnsaver-dev
 	libusb-dev
-	pipewire-dev
-	pulseaudio-dev
 	samurai
 	wayland-dev
 	wayland-protocols
@@ -63,7 +60,9 @@ build() {
 		-DSDL_TEST=ON \
 		-DSDL_TESTS="$(want_check && echo ON || echo OFF)" \
 		-DSDL_ALSA=ON \
-		-DSDL_JACK=ON \
+		-DSDL_JACK=OFF \
+		-DSDL_PIPEWIRE=OFF \
+		-DSDL_PULSEAUDIO=OFF \
 		-DSDL_CLOCK_GETTIME=ON \
 		-DSDL_ARTS=OFF \
 		-DSDL_ESD=OFF \
