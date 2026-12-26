@@ -17,6 +17,8 @@ source="$pkgname-$pkgver.tar.gz::https://github.com/jvoisin/fortify-headers/arch
 	"
 
 check() {
+	export CFLAGS=${CFLAGS/-D_FORTIFY_SOURCE=[0-9]/}
+	export CXXFLAGS=${CXXFLAGS/-D_FORTIFY_SOURCE=[0-9]/}
 	make check
 }
 
