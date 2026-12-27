@@ -1,6 +1,6 @@
 pkgname=npm
 pkgver=12.2.3
-pkgrel=2
+pkgrel=3
 pkgdesc="The package manager for JavaScript"
 url="https://www.npmjs.com/"
 arch="noarch"
@@ -19,10 +19,40 @@ source="https://registry.npmjs.org/npm/-/npm-$pkgver.tgz
 
 	package-lock.json
 	0100-deps-pr10405.patch
+	0101-CVEs-tar.patch
+	0101-CVEs-tar-modules.diff
+	0102-CVE-2026-144684.patch
 	"
 builddir="$srcdir/package"
 
 # secfixes:
+#   12.2.3-r3:
+#     - CVE-2026-140118
+#     - CVE-2026-140119
+#     - CVE-2026-140229
+#     - CVE-2026-140230
+#     - CVE-2026-140231
+#     - CVE-2026-140232
+#     - CVE-2026-140233
+#     - CVE-2026-140234
+#     - CVE-2026-140235
+#     - CVE-2026-140236
+#     - CVE-2026-140237
+#     - CVE-2026-140238
+#     - CVE-2026-140239
+#     - CVE-2026-140240
+#     - CVE-2026-140241
+#     - CVE-2026-140243
+#     - CVE-2026-140244
+#     - CVE-2026-140245
+#     - CVE-2026-140246
+#     - CVE-2026-140247
+#     - CVE-2026-140248
+#     - CVE-2026-140249
+#     - CVE-2026-140250
+#     - CVE-2026-140251
+#     - CVE-2026-140252
+#     - CVE-2026-144684
 #   12.2.3-r2:
 #     - CVE-2026-118764
 #     - CVE-2026-118773
@@ -75,6 +105,7 @@ prepare() {
 	npm clean-install --omit dev
 	# restoring the original
 	mv -f package.json.ORIG package.json
+	patch -p1 -i$srcdir/0101-CVEs-tar-modules.diff
 
 	# Remove bunch of unnecessary files to reduce size of the package.
 
@@ -159,6 +190,9 @@ sha512sums="
 a2f98d4517bbe89bdca7513a88e78f43a1fd66be1730eaea81f69e18d86d46f3f75d29762e8fdaf42d4de7f8d194b2ebb2a09e9bfa268067591e96796baca7d5  npm-12.2.3.tgz
 b5c25a015c2a38a6a4cad7081c7c42d063fee19a59bbfb8063fe184d14297ec30eda7907a6d101b190213ab7bfd7e962fb884c2048c9e2a8536e804c210db5f3  dont-check-for-last-version.patch
 e92d222af8d406cc3974f7360fad881fb8ddeb838256dc6baf9343f61df30a6fc02ff59f9c06027a7eb663d7322bcf05087622607523d6edafa2c7d20cf557e4  npmrc
-2f703769107bcd356b84550c028e02f1578aa660666a25f92599078c9d0f5f3c225d29b38c423bfd054066f61885ca8e63c21c78c3a75308b2304bd511082f5f  package-lock.json
+8e73a4e13dab630f4f8fba01500f468a7c413adb468f070513c6e5ff574b2b4a71898f554228bd84c2250863b55983f41de5b6fb1e944c52d4f6b61262bc82cd  package-lock.json
 c1e65afe176ca640e7c3087152edc414dafb76c3522b64edd60a9a7447aa41e22e17ff4188b6484ef9ee190541936430f67bcfde35565a05cbcc9b904ab9c4ea  0100-deps-pr10405.patch
+4ac35debe2a24cae3974a189353d97a8330a438d121e495f37a4946e8b0c7b8f70f6ab2acc45a8a1c0a6b6bae917e3b8af40137af43d00570993dbe89cff2a6f  0101-CVEs-tar.patch
+773990951c1fdd6f209a7b39869d0c7a51ed5a3c23614a882ea396f05618f1593da84ffa7809aa7d4cbf2406911c31b2bef18d116c950ed33443b8f82fb9dad7  0101-CVEs-tar-modules.diff
+7514f590ac948931758752174cc71b2cc22985d11e7065bb4cc2ee3f82a7d38be3a645acb91a2a259a03ca37be7bf293544e5912a6bb606666a3ac29d72cf792  0102-CVE-2026-144684.patch
 "

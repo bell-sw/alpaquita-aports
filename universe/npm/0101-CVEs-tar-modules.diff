@@ -1,0 +1,275 @@
+diff --git a/lib/commands/stage/download.js b/lib/commands/stage/download.js
+index e5b7711..5d3c3a9 100644
+--- a/lib/commands/stage/download.js
++++ b/lib/commands/stage/download.js
+@@ -1,7 +1,7 @@
+ const { log, output, META } = require('proc-log')
+ const { writeFile } = require('node:fs/promises')
+ const { resolve } = require('node:path')
+-const tar = require('tar')
++const tar = require('tar-compat')
+ const npmFetch = require('npm-registry-fetch')
+ const { getContents, logTar } = require('../../utils/tar.js')
+ const { validateUUID } = require('../../utils/validate-uuid.js')
+diff --git a/lib/utils/tar.js b/lib/utils/tar.js
+index 91e424c..cab0638 100644
+--- a/lib/utils/tar.js
++++ b/lib/utils/tar.js
+@@ -1,4 +1,4 @@
+-const tar = require('tar')
++const tar = require('tar-compat')
+ const ssri = require('ssri')
+ const { log, output, META } = require('proc-log')
+ const formatBytes = require('./format-bytes.js')
+diff --git a/node_modules/libnpmdiff/lib/tarball.js b/node_modules/libnpmdiff/lib/tarball.js
+index a78b3e1..f13bee3 100644
+--- a/node_modules/libnpmdiff/lib/tarball.js
++++ b/node_modules/libnpmdiff/lib/tarball.js
+@@ -5,7 +5,7 @@ const npa = require('npm-package-arg')
+ const pkgContents = require('@npmcli/installed-package-contents')
+ const pacote = require('pacote')
+ const { tarCreateOptions } = pacote.DirFetcher
+-const tar = require('tar')
++const tar = require('tar-compat')
+ 
+ // returns a simplified tarball when reading files from node_modules folder,
+ // thus avoiding running the prepare scripts and the extra logic from packlist
+diff --git a/node_modules/libnpmdiff/lib/untar.js b/node_modules/libnpmdiff/lib/untar.js
+index 6bbecd8..9d45a54 100644
+--- a/node_modules/libnpmdiff/lib/untar.js
++++ b/node_modules/libnpmdiff/lib/untar.js
+@@ -1,4 +1,4 @@
+-const tar = require('tar')
++const tar = require('tar-compat')
+ const { minimatch } = require('minimatch')
+ 
+ const normalizeMatch = str => str
+diff --git a/node_modules/node-gyp/lib/install.js b/node_modules/node-gyp/lib/install.js
+index 3580cdd..15d63a6 100644
+--- a/node_modules/node-gyp/lib/install.js
++++ b/node_modules/node-gyp/lib/install.js
+@@ -3,7 +3,7 @@
+ const { createWriteStream, promises: fs } = require('graceful-fs')
+ const os = require('os')
+ const { backOff } = require('exponential-backoff')
+-const tar = require('tar')
++const tar = require('tar-compat')
+ const path = require('path')
+ const { Transform, promises: { pipeline } } = require('stream')
+ const crypto = require('crypto')
+diff --git a/node_modules/pacote/lib/dir.js b/node_modules/pacote/lib/dir.js
+index f1d416f..3fe161a 100644
+--- a/node_modules/pacote/lib/dir.js
++++ b/node_modules/pacote/lib/dir.js
+@@ -3,7 +3,7 @@ const { mkdtemp, writeFile, rm } = require('node:fs/promises')
+ const { tmpdir } = require('node:os')
+ const packlist = require('npm-packlist')
+ const runScript = require('@npmcli/run-script')
+-const tar = require('tar')
++const tar = require('tar-compat')
+ const { Minipass } = require('minipass')
+ const PackageJson = require('@npmcli/package-json')
+ const Fetcher = require('./fetcher.js')
+diff --git a/node_modules/pacote/lib/fetcher.js b/node_modules/pacote/lib/fetcher.js
+index 20c0d67..0cde06b 100644
+--- a/node_modules/pacote/lib/fetcher.js
++++ b/node_modules/pacote/lib/fetcher.js
+@@ -12,7 +12,7 @@ const getContents = require('@npmcli/installed-package-contents')
+ const npa = require('npm-package-arg')
+ const { promiseRetry } = require('@gar/promise-retry')
+ const ssri = require('ssri')
+-const tar = require('tar')
++const tar = require('tar-compat')
+ const { Minipass } = require('minipass')
+ const { log } = require('proc-log')
+ const _ = require('./util/protected.js')
+diff --git a/node_modules/tar-compat.js b/node_modules/tar-compat.js
+new file mode 100644
+index 0000000..f68e12e
+--- /dev/null
++++ b/node_modules/tar-compat.js
+@@ -0,0 +1,184 @@
++'use strict'
++
++const tar = require('tar')
++const { Minipass } = require('minipass')
++
++const origExtract = tar.extract
++const origCreate = tar.create
++const origList = tar.list
++const origListSync = tar.listSync
++
++function wrapEntry(entry) {
++  if (!entry || typeof entry.concat === 'function') return entry
++  entry.concat = () => {
++    if (entry._buf) return Promise.resolve(entry._buf)
++    if (entry._inOnEntry) {
++      const b = Buffer.from(entry.bytes())
++      entry._buf = b
++      return Promise.resolve(b)
++    }
++    return new Promise((res, rej) => {
++      entry._wantConcat = { res, rej }
++    })
++  }
++  entry.resume = () => {}
++  entry.on = (ev, fn) => {
++    if (ev === 'data') {
++      try {
++        const b = entry._buf || (entry._buf = Buffer.from(entry.bytes()))
++        fn(b)
++      } catch {}
++    } else if (ev === 'end') {
++      try { fn() } catch {}
++    }
++    return entry
++  }
++  return entry
++}
++
++class CompatExtractor extends Minipass {
++  #chunks = []
++  #opt
++  #files
++  #cb
++  #extracting = false
++  constructor(opt, files, cb) {
++    super()
++    this.#opt = opt
++    this.#files = files
++    this.#cb = cb
++  }
++  write(chunk, encoding, cb) {
++    if (Buffer.isBuffer(chunk)) {
++      this.#chunks.push(chunk)
++    } else if (chunk) {
++      this.#chunks.push(Buffer.from(chunk, typeof encoding === 'string' ? encoding : undefined))
++    }
++    if (typeof encoding === 'function') encoding()
++    else if (typeof cb === 'function') cb()
++    return true
++  }
++  end(chunk, encoding, cb) {
++    if (typeof chunk === 'function') { cb = chunk; chunk = null; encoding = null }
++    else if (typeof encoding === 'function') { cb = encoding; encoding = null }
++    if (chunk) this.write(chunk, encoding)
++    if (this.#extracting) return this
++    this.#extracting = true
++    const buf = Buffer.concat(this.#chunks)
++    this.#chunks = []
++    origExtract({ ...this.#opt, input: buf }, this.#files).then(() => {
++      if (typeof this.#cb === 'function') this.#cb()
++      super.end(cb)
++      this.resume()
++    }, (er) => {
++      if (typeof this.#cb === 'function') this.#cb(er)
++      this.emit('error', er)
++    })
++    return this
++  }
++}
++
++function compatExtract(opt, files, cb) {
++  if (!origListSync || (opt && (opt.file || opt.input))) {
++    return origExtract(opt, files, cb)
++  }
++  return new CompatExtractor(opt, files, cb)
++}
++
++function compatCreate(opt, files, cb) {
++  if (!origListSync) {
++    return origCreate(opt, files, cb)
++  }
++  if (opt && opt.onWriteEntry) {
++    const origOnWrite = opt.onWriteEntry
++    opt = {
++      ...opt,
++      onWriteEntry: (entry) => {
++        entry.stat = entry.stat || {
++          get size() { return entry.size },
++          set size(v) { entry.size = v },
++          get nlink() { return entry.nlink },
++          set nlink(v) { entry.nlink = v },
++        }
++        return origOnWrite(entry)
++      }
++    }
++  }
++  if (opt && opt.file) {
++    return origCreate(opt, files, cb)
++  }
++  if (opt && opt.sync) {
++    return tar.createSync(opt, files)
++  }
++  const webStream = origCreate(opt, files)
++  const mp = new Minipass()
++  ;(async () => {
++    const reader = webStream.getReader()
++    try {
++      while (true) {
++        const { done, value } = await reader.read()
++        if (done) break
++        mp.write(Buffer.from(value))
++      }
++      mp.end()
++    } catch (er) {
++      mp.emit('error', er)
++    }
++  })()
++  return mp
++}
++
++function compatList(opt, files, cb) {
++  if (!origListSync || (opt && (opt.file || opt.input))) {
++    return origList(opt, files, cb)
++  }
++  const mp = new Minipass()
++  const chunks = []
++  mp.on('data', c => chunks.push(Buffer.from(c)))
++  const origEnd = mp.end.bind(mp)
++  mp.end = function (chunk, encoding, callback) {
++    if (typeof chunk === 'function') { callback = chunk; chunk = null; encoding = null }
++    else if (typeof encoding === 'function') { callback = encoding; encoding = null }
++    if (chunk) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, encoding))
++    const buf = Buffer.concat(chunks)
++    const syncOpt = { ...opt, input: buf }
++    const userOnEntry = syncOpt.onEntry || syncOpt.onentry
++    delete syncOpt.onentry
++    syncOpt.onEntry = (e) => {
++      e._inOnEntry = true
++      wrapEntry(e)
++      if (e._wantConcat) {
++        try {
++          e._buf = Buffer.from(e.bytes())
++          e._wantConcat.res(e._buf)
++        } catch (er) {
++          e._wantConcat.rej(er)
++        }
++      }
++      if (userOnEntry) userOnEntry(e)
++    }
++    if (syncOpt.filter) {
++      const fn = syncOpt.filter
++      syncOpt.filter = (p, e) => fn(p, wrapEntry(e))
++    }
++    try {
++      origListSync(syncOpt, files)
++    } catch (er) {
++      mp.emit('error', er)
++    }
++    const res = origEnd(callback)
++    mp.resume()
++    return res
++  }
++  return mp
++}
++
++module.exports = {
++  ...tar,
++  extract: compatExtract,
++  x: compatExtract,
++  create: compatCreate,
++  c: compatCreate,
++  list: compatList,
++  t: compatList,
++}
