@@ -4,7 +4,7 @@
 
 pkgname=glibc
 pkgver=2.39.0
-pkgrel=23
+pkgrel=24
 _glibcver=${pkgver%.*}
 _patch_ver="glibc-2.39-342-g8bc4b51ff7"
 pkgdesc="GNU C Library"
@@ -22,6 +22,7 @@ source="
 	ldconfig.trigger.c
 	0100-delocalize-glibc-utils-scripts-use-bin-sh.patch
 	0101-linux-fall-back-to-clone-on-clone3-EPERM.patch
+	0102-CVE-2026-146837-catgets-Restrict-path-traversal-in-catopen.patch
 	"
 builddir="$srcdir/glibc-$_glibcver"
 options="!libc_musl lib64 ldpath-recursive !annobin"
@@ -37,6 +38,8 @@ subpackages="
 "
 
 # secfixes:
+#   2.39.0-r24:
+#     - CVE-2026-146837
 #   2.39.0-r23:
 #     - CVE-2026-145112
 #     - CVE-2026-148716
@@ -180,6 +183,7 @@ check() {
 	make test t=iconvdata/tst-iconv-ibm1390 # CVE-2026-124024
 	make test t=posix/tst-glob-nospace # CVE-2026-126765
 	make test t=iconvdata/tst-bug35016 # CVE-2026-121757
+	make test t=catgets/tst-catopen-path-traversal # CVE-2026-146837
 }
 
 _install_hwcaps()
@@ -330,4 +334,5 @@ sha512sums="
 519f6d7fd227b2ceeda345bd2ca48146d961655fbff6a3d709d7726f64eef2ceedf55943b1e71b802b79309ef4dfe9b99251a5073a1c9169db3ac6a788b244d5  ldconfig.trigger.c
 0b24df8805d1b96b6399ab8dd5751d8c66da8270868d29dc267626851b9212bfae28eec7d22de4cce33ec11558d384c074e441c1000c71e6706c790246f418d4  0100-delocalize-glibc-utils-scripts-use-bin-sh.patch
 e49c64c1cc56975b50cfdbec9ff76d6a3acd35ed55f40d9c7be2f67be7442346d0b4df7692487a2ad7829d351f3a3e3ffbe20ea99ad5d7818aacadfc563e930a  0101-linux-fall-back-to-clone-on-clone3-EPERM.patch
+5978fb13f98009690a24b044a57c34213fd6f8a008c15f41602e43b1784ef7916106b77cdb972d5939311d2a592ee143e0c4f6411ca3085551bf4897abbc4791  0102-CVE-2026-146837-catgets-Restrict-path-traversal-in-catopen.patch
 "
