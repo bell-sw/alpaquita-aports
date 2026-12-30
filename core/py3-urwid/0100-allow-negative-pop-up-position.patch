@@ -1,0 +1,51 @@
+Patch-Source: https://github.com/urwid/urwid/commit/d7873574cf668d86cc189402093cd774cba78631
+--
+From a2de5b4b68fba5d55de61e3d1947660dad752ac8 Mon Sep 17 00:00:00 2001
+From: Alexey Kodanev <aleksei.kodanev@bell-sw.com>
+Date: Wed, 30 Dec 2026 13:30:00 +0000
+Subject: [PATCH] allow negative pop-up positions again
+
+Backport the negative-position part of upstream commit
+d7873574cf668d86cc189402093cd774cba78631 (#1471): set_pop_up()
+documented left/top as >= 0 but urwid up to 4.0.12 accepted negative
+offsets, which alpaquero uses to open pop-ups above their launcher.
+urwid 4.0.13 started rejecting them.
+
+---
+ urwid/canvas.py | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/urwid/canvas.py b/urwid/canvas.py
+index ae81836..2d30305 100644
+--- a/urwid/canvas.py
++++ b/urwid/canvas.py
+@@ -361,20 +361,20 @@ class Canvas:
+         display a pop-up at the given (left, top) position relative to the
+         current canvas.
+ 
++        A negative position opens the pop-up to the left of or above this canvas,
++        for example over a launcher with the current item on the launcher's row.
++
+         :param w: widget to use for the pop-up
+-        :param left: x position for left edge of pop-up >= 0
+-        :param top: y position for top edge of pop-up >= 0
++        :param left: x position for left edge of pop-up, may be negative
++        :param top: y position for top edge of pop-up, may be negative
+         :param overlay_width: width of overlay in screen columns > 0
+         :param overlay_height: height of overlay in screen rows > 0
+-        :raises CanvasError: the canvas is already finalised, the position is negative
++        :raises CanvasError: the canvas is already finalised
+             or the overlay size is not positive
+         """
+         if self.widget_info and self.cacheable:
+             raise self._finalized_error
+ 
+-        if left < 0 or top < 0:
+-            raise CanvasError(f"Pop-up position must not be negative, got left={left!r} and top={top!r}")
+-
+         if overlay_width <= 0 or overlay_height <= 0:
+             raise CanvasError(
+                 f"Pop-up size must be positive, "
+-- 
+2.56.1
+
